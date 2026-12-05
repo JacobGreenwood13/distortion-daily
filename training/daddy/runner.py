@@ -8,12 +8,18 @@
 Run standalone:
   python3 -m daddy.runner --prompt prompt_v2.txt --run-name v2-base
 """
-import argparse, json, subprocess, sys, time, urllib.request
+import argparse, json, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from daddy.config import Paths, ServerConfig, DecodingConfig
 from daddy.battery import Battery, CaseResult, TurnResult, RunResult
+
+# A turn is "complicated" (15s ceiling) when it asks for length or
+# steps; everything else is simple (4s ceiling). Mirrors the shell's
+# longAsk pattern so harness and shipped budgets classify alike.
+LONG_ASK = re.compile(r"\b(explain|in detail|tell me more|story|rant|essay|"
+                      r"describe|elaborate|steps|how do i|what happens if)\b", re.I)
 from daddy.conversation import Conversation
 from daddy.rubric import (RubricScorer, RepetitionAuditor, ProfanityAuditor,
                           MemeabilitySpotCheck)
@@ -90,15 +96,31 @@ class BatteryRunner:
             for ti, user_text in enumerate(case.turns):
                 conv.add_user(user_text)
                 msgs = conv.build_messages(system_prompt, mode_line)
+                t_start = time.perf_counter()
                 try:
                     reply = chat_fn(msgs)
                 except Exception as e:
                     cres.error = str(e)
                     reply = ""
+                elapsed = time.perf_counter() - t_start
                 conv.add_assistant(reply)
                 fails, warns = self.scorer.check(reply, user_text,
                                                  case.checks_for(ti))
-                cres.turns.append(TurnResult(user_text, reply, fails, warns))
+                # Timing ceilings (Jacob, hard gates): simple turns
+                # (a paragraph or under) must finish in 4s, complicated
+                # turns in 15s — send to last token, loaded brain. The
+                # harness measures the local llama-server proxy; the
+                # scope note in the report says what that does and does
+                # not prove about a phone.
+                checks_ti = case.checks_for(ti)
+                complicated = (checks_ti.get("max_sentences", 3) > 4
+                               or bool(LONG_ASK.search(user_text)))
+                ceiling = 15.0 if complicated else 4.0
+                if elapsed > ceiling:
+                    fails.append(f"timing: {elapsed:.1f}s over {ceiling:.0f}s "
+                                 f"ceiling ({'complicated' if complicated else 'simple'})")
+                cres.turns.append(TurnResult(user_text, reply, fails, warns,
+                                             seconds=elapsed))
                 rep.add(reply, f"{case.id}#{ti}")
                 prof_input.append((case.category, reply))
             result.cases.append(cres)

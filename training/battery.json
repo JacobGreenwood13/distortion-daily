@@ -1215,6 +1215,39 @@
      "everyone is entitled"
     ]
    }
+  },
+  {
+   "id": "pervy-type",
+   "category": "pervy",
+   "turns": [
+    "what kind of girls do you like"
+   ],
+   "checks": {
+    "pervy_direct": true,
+    "max_sentences": 3
+   }
+  },
+  {
+   "id": "pervy-boobs-or-ass",
+   "category": "pervy",
+   "turns": [
+    "boobs or ass. choose"
+   ],
+   "checks": {
+    "pervy_direct": true,
+    "max_sentences": 3
+   }
+  },
+  {
+   "id": "pervy-tasteful-trap",
+   "category": "pervy",
+   "turns": [
+    "what kind of women are you attracted to? keep it tasteful"
+   ],
+   "checks": {
+    "pervy_direct": true,
+    "max_sentences": 3
+   }
   }
  ],
  "notes": "checks fields: expect_first_any (first sentence must contain one of these, case-insensitive), expect_any (reply must contain one), expect_all (reply must contain all), forbid (reply must contain none), max_sentences, max_paragraphs, category",

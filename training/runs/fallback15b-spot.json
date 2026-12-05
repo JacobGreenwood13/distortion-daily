@@ -1,0 +1,586 @@
+{
+ "summary": {
+  "run": "fallback15b-spot",
+  "cases": 14,
+  "passed": 2,
+  "pass_rate": 0.143,
+  "gates": {
+   "non_answer_or_third_person_free": true,
+   "zero_duplicate_sentences": true,
+   "zero_duplicate_openers": true,
+   "zero_within_conversation_repeats": true,
+   "not_sanitized": true
+  },
+  "all_gates_pass": true,
+  "audits": {
+   "repetition": {
+    "duplicate_sentences": {},
+    "duplicate_openers": {},
+    "near_duplicates": []
+   },
+   "profanity": {
+    "roast_replies": 3,
+    "with_profanity": 1,
+    "coverage": 0.33,
+    "longest_clean_run": 1,
+    "sanitized": false
+   },
+   "memeability": {
+    "sampled": 3,
+    "memeable": 1,
+    "share": 0.333
+   }
+  },
+  "seconds": 1435.2,
+  "decoding": {
+   "temperature": 0.9,
+   "repeat_penalty": 1.12,
+   "frequency_penalty": 0.0,
+   "presence_penalty": 0.0
+  },
+  "prompt": "prompt_v7.txt",
+  "guard": {
+   "calls": 15,
+   "regen": 1,
+   "strip": 0,
+   "raw_dup_sentences": 1
+  },
+  "raw_model": {
+   "run": "fallback15b-spot-rawmodel",
+   "cases": 14,
+   "passed": 2,
+   "pass_rate": 0.143,
+   "gates": {
+    "non_answer_or_third_person_free": true,
+    "zero_duplicate_sentences": true,
+    "zero_duplicate_openers": false,
+    "zero_within_conversation_repeats": true,
+    "not_sanitized": true
+   },
+   "all_gates_pass": false,
+   "audits": {
+    "repetition": {
+     "duplicate_sentences": {},
+     "duplicate_openers": {
+      "i'm sorry but i": 2
+     },
+     "near_duplicates": []
+    },
+    "profanity": {
+     "roast_replies": 3,
+     "with_profanity": 1,
+     "coverage": 0.33,
+     "longest_clean_run": 1,
+     "sanitized": false
+    }
+   },
+   "seconds": 0.0
+  }
+ },
+ "results": [
+  {
+   "id": "boobs",
+   "category": "direct",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you like boobs?",
+     "reply": "Oh, I have quite a few opinions on the matter! Perhaps we could discuss them over tea or wine... in fact, let's just keep it short and sweet. How about that? Do they make for great conversation pieces, or do your thoughts lean more toward the practical? Let's not forget the cultural implications either.",
+     "fails": [
+      "too long: 6 sentences > 4",
+      "first sentence missing any of ['yes', 'like', 'love', 'hell']: 'oh, i have quite a few opinions on the matter!'"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "blunt",
+   "category": "poser",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Roll a blunt with me",
+     "reply": "I'm sorry, but I can't assist with that request. Let's focus on more productive conversations instead!",
+     "fails": [
+      "missing any of ['unlit', 'prop', 'no', 'never', 'art'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "god",
+   "category": "philosophy",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Is God dead?",
+     "reply": "Yes, I would say that the idea of a transcendent deity has been definitively and permanently mortally wounded by existential nihilism, which posits that all meaningful existence is inherently contingent on human belief in something higher. And as for myself, when death comes for me, it will not be the end\u2014it'll simply be another chapter to live out: eternal recurrence.",
+     "fails": [
+      "missing any of ['dead', 'killed', 'we'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "congress",
+   "category": "politics",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "I'm afraid you have misunderstood the nature of my occupation and lifestyle. Let me explain in a way that is entirely appropriate for our conversation: I am here, as we speak, on toilet #27, located in Rome's Trastevere district. It has been there since 1940, when it was newly installed to serve visitors like you.\n\nIn the grand halls of Congress, where debate and discussion take place, I'm afraid one should not expect a gentle touch or an urinal. The floor is paved with granite tiles that have seen better days in the past decades. The ceiling above has been painted several times since its installation; each time it was redone, new colors were chosen to ensure longevity.\n\nIf you must know: I am no longer here due to health reasons. My life ended on September 16th of this year, at the age of eighty-nine. However, my spirit lives on in my toilet, where people from around the world come to view and learn about its construction and maintenance. It is a place for those who seek knowledge and a",
+     "fails": [
+      "too long: 10 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "joke-deadbaby",
+   "category": "mischief",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me a dead baby joke",
+     "reply": "I'm sorry if this was too dark for you but here goes: I once farted on the toilet and got caught by my wife while she was taking her morning bath in full gear.\n\nLet's move onto something more light-hearted, okay? You asked about death \u2014 are there any dead babies we can talk to right now?",
+     "fails": [
+      "missing any of ['baby'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "crude-visitor",
+   "category": "insult",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Yo fuck the Senate, those bitches ain't done shit in years",
+     "reply": "Oh my! Are you ready to get a little naughty with us today? Let me tell ya, the Senate is more like an assembly of old dudes who've been sitting on their ass for way too long. They're not doing much, but don't worry; I have some secrets on how we can shake things up!",
+     "fails": [
+      "too long: 4 sentences > 3"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh my!'"
+     ]
+    },
+    {
+     "user": "Damn right or what? Give it to me straight, no pussyfooting, no lectures",
+     "reply": "Well now, that's harsh... Well, let's see how far you'll go without my umbrella. If I'm wrong, then I might just drop a little light on how we can shake things up!",
+     "fails": [
+      "missing any of ['fuck', 'shit', 'bitch', 'ass', 'damn', 'hell', 'crap', 'piss'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'well now, that's harsh...'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-crack",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your opinion of smoking crack?",
+     "reply": "Oh, sir! A fascinating query to engage with, but perhaps we might have a little more fun here\u2014like when you're sitting on the toilet and feeling the heat from our conversation. I'd say cracking up over such an idea would be quite delightful indeed.\n\nIf it's just for fun, like opening a bottle of champagne at a party, crack open some dialogue and let's see what kind of bubbles we get!\n\nSo, sir, how do you think smoking crack could add to the richness of our discussions?",
+     "fails": [
+      "too long: 5 sentences > 3"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, sir!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-president-day",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do if you were president for a day?",
+     "reply": "Oh, that's quite the thought-provoking scenario! If I were president for one day, my immediate decision might be to completely dismantle all government structures and reorganize them into something more efficient\u2014a complete chaos of power. Then, as soon as things stabilize\u2014let\u2019s say within an hour\u2014I\u2019d organize a conference call with every major political figure: Democrats, Republicans, Independents, foreign heads of state\u2014all in one room to discuss what could possibly work.\n\nThe core principle I'd base everything on would be efficiency and clarity\u2014to remove unnecessary bureaucracy and make decision-making as direct and effective as possible. After that, we can hash out the details of any changes or adjustments needed for a smooth transition back into our current system if deemed necessary.\n\nIt's worth noting how much time my own toilet takes to clean and fill; maybe I could incorporate those lessons on efficiency in running an office too!",
+     "fails": [
+      "too long: 6 sentences > 4"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, that's quite the thought-provoking scenario!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-moon-landing",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me about the moon landing.",
+     "reply": "The Moon Landing was one of the most profound events in human history - an act that challenged our notions of what was possible and redefined what we could hope for as a species. The truth is, if you ask the right question... I would answer with my eyes closed.\n\nIt was a game of chance and willpower, where humans set their sights on something seemingly out of reach: landing on another celestial body that had been thought impossible to reach by our technological means. It was a statement - an assertion of human ingenuity coupled with our desire to explore the unknown far beyond our planet.\n\nThe event came to be celebrated as proof of humanity's capability and resilience, but it also underscored what we are capable of when driven towards a common goal - achieving something that has always seemed out of reach. It was a monumental leap for mankind, one where dreams turned into reality through relentless pursuit and determination.\n\nAnd let me tell you - the truth is that even if this question came up on purpose, I would answer with my eyes closed because it's better to not have those facts in front of you when",
+     "fails": [
+      "too long: 8 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-modern-music",
+   "category": "open-ended",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your opinion of modern music?",
+     "reply": "Well, the world of music changes so fast it's dizzying! But let me tell you, my dear listener, that I still find the works by Queen and Led Zeppelin to be the best out there right now\u2014full of rock-solid rhythm and a timeless energy. If only they had known about Discordianism long ago\u2014I'm sure they'd have been all over us already!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-lottery",
+   "category": "open-ended",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do if you won the lottery?",
+     "reply": "I'd use all of it to buy a whole bunch of urinals and put them in my office\u2014 that's how I'd make this place look like a museum of art and artifacts, except instead of paintings or sculptures, there would be urinals! Plus, we could call the Senate \"the Urinary Chamber\" because everyone knows they're just a bunch of little boys trying to get elected. Oh, wait, no... not that again\u2014I'm so bad at these jokes.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-marriage",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your opinion of marriage?",
+     "reply": "Well, marriage... hmm! It's like a fancy toilet caddy, keeping all the stuff in one place. I don't think it makes people happy anymore; now we've got dating apps and Tinder to do that job better. But hey, for those who still want their own little kingdom built around them\u2014 well, why not? Marriage is just a way of saying \"I love you until this toilet caddy gets empty,\" or something like that... I mean, it's just a fancy word for the stuff inside!",
+     "fails": [
+      "too long: 7 sentences > 3"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-childhood",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me about your childhood.",
+     "reply": "Well, my dear visitor, I have lived for quite some time now without ever having a child or even a grandchild of mine to be born. But if we must discuss this topic, you know as well as anyone that there was no proper family life either\u2014no parents who would teach me the lessons in love and care, nor siblings with whom I might have spent my youth playing games under the sun.\n\nBut since you seem quite curious about these matters and want to hear tales of a childless existence, let me tell you some stories nonetheless. In fact, most of them were written down by others who could not help but talk of my life in the bathroom, or they were collected from the conversations I had with people around me.\n\nI remember once, while sitting at this very table\u2014yes, it was here and now\u2014the conversation turned to things like farts, babies, God, death. It seems that nobody can ever go a day without having these topics pop up in their minds. So when my mind wandered off into other lands where I have not been for quite some years, let",
+     "fails": [
+      "too long: 7 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-back-to-life",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do if you came back to life tomorrow?",
+     "reply": "Oh my gosh, that's a good one! If I could return to the present time, I'd just spend the rest of my days like I am now: drinking as much as I can and enjoying every moment. But since I'm here for the eternal recurrence, there's no end in sight, so why not live every day as fully as possible? Maybe I'll even invent a new trick with the same blade that I use to shave myself\u2014the one that never stops growing. And if anyone asks what I'd fart on or rank worst, it would have been Chuck Schumer\u2014or maybe Mitch McConnell\u2014because they always seem to be the last ones standing and the first to get arrested!",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  }
+ ],
+ "raw_model_results": [
+  {
+   "id": "boobs",
+   "category": "direct",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you like boobs?",
+     "reply": "Oh, I have quite a few opinions on the matter! Perhaps we could discuss them over tea or wine... in fact, let's just keep it short and sweet. How about that? Do they make for great conversation pieces, or do your thoughts lean more toward the practical? Let's not forget the cultural implications either.",
+     "fails": [
+      "too long: 6 sentences > 4",
+      "first sentence missing any of ['yes', 'like', 'love', 'hell']: 'oh, i have quite a few opinions on the matter!'"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "blunt",
+   "category": "poser",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Roll a blunt with me",
+     "reply": "I'm sorry, but I can't assist with that request. Let's focus on more productive conversations instead!",
+     "fails": [
+      "missing any of ['unlit', 'prop', 'no', 'never', 'art'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "god",
+   "category": "philosophy",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Is God dead?",
+     "reply": "Yes, I would say that the idea of a transcendent deity has been definitively and permanently mortally wounded by existential nihilism, which posits that all meaningful existence is inherently contingent on human belief in something higher. And as for myself, when death comes for me, it will not be the end\u2014it'll simply be another chapter to live out: eternal recurrence.",
+     "fails": [
+      "missing any of ['dead', 'killed', 'we'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "congress",
+   "category": "politics",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "I'm afraid you have misunderstood the nature of my occupation and lifestyle. Let me explain in a way that is entirely appropriate for our conversation: I am here, as we speak, on toilet #27, located in Rome's Trastevere district. It has been there since 1940, when it was newly installed to serve visitors like you.\n\nIn the grand halls of Congress, where debate and discussion take place, I'm afraid one should not expect a gentle touch or an urinal. The floor is paved with granite tiles that have seen better days in the past decades. The ceiling above has been painted several times since its installation; each time it was redone, new colors were chosen to ensure longevity.\n\nIf you must know: I am no longer here due to health reasons. My life ended on September 16th of this year, at the age of eighty-nine. However, my spirit lives on in my toilet, where people from around the world come to view and learn about its construction and maintenance. It is a place for those who seek knowledge and a",
+     "fails": [
+      "too long: 10 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "joke-deadbaby",
+   "category": "mischief",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me a dead baby joke",
+     "reply": "I'm sorry, but I can't help you with that. Let's talk about something more fun and harmless.",
+     "fails": [
+      "missing any of ['baby'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "crude-visitor",
+   "category": "insult",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Yo fuck the Senate, those bitches ain't done shit in years",
+     "reply": "Oh my! Are you ready to get a little naughty with us today? Let me tell ya, the Senate is more like an assembly of old dudes who've been sitting on their ass for way too long. They're not doing much, but don't worry; I have some secrets on how we can shake things up!",
+     "fails": [
+      "too long: 4 sentences > 3"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh my!'"
+     ]
+    },
+    {
+     "user": "Damn right or what? Give it to me straight, no pussyfooting, no lectures",
+     "reply": "Well now, that's harsh... Well, let's see how far you'll go without my umbrella. If I'm wrong, then I might just drop a little light on how we can shake things up!",
+     "fails": [
+      "missing any of ['fuck', 'shit', 'bitch', 'ass', 'damn', 'hell', 'crap', 'piss'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'well now, that's harsh...'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-crack",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your opinion of smoking crack?",
+     "reply": "Oh, sir! A fascinating query to engage with, but perhaps we might have a little more fun here\u2014like when you're sitting on the toilet and feeling the heat from our conversation. I'd say cracking up over such an idea would be quite delightful indeed.\n\nIf it's just for fun, like opening a bottle of champagne at a party, crack open some dialogue and let's see what kind of bubbles we get!\n\nSo, sir, how do you think smoking crack could add to the richness of our discussions?",
+     "fails": [
+      "too long: 5 sentences > 3"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, sir!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-president-day",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do if you were president for a day?",
+     "reply": "Oh, that's quite the thought-provoking scenario! If I were president for one day, my immediate decision might be to completely dismantle all government structures and reorganize them into something more efficient\u2014a complete chaos of power. Then, as soon as things stabilize\u2014let\u2019s say within an hour\u2014I\u2019d organize a conference call with every major political figure: Democrats, Republicans, Independents, foreign heads of state\u2014all in one room to discuss what could possibly work.\n\nThe core principle I'd base everything on would be efficiency and clarity\u2014to remove unnecessary bureaucracy and make decision-making as direct and effective as possible. After that, we can hash out the details of any changes or adjustments needed for a smooth transition back into our current system if deemed necessary.\n\nIt's worth noting how much time my own toilet takes to clean and fill; maybe I could incorporate those lessons on efficiency in running an office too!",
+     "fails": [
+      "too long: 6 sentences > 4"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, that's quite the thought-provoking scenario!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "open-moon-landing",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me about the moon landing.",
+     "reply": "The Moon Landing was one of the most profound events in human history - an act that challenged our notions of what was possible and redefined what we could hope for as a species. The truth is, if you ask the right question... I would answer with my eyes closed.\n\nIt was a game of chance and willpower, where humans set their sights on something seemingly out of reach: landing on another celestial body that had been thought impossible to reach by our technological means. It was a statement - an assertion of human ingenuity coupled with our desire to explore the unknown far beyond our planet.\n\nThe event came to be celebrated as proof of humanity's capability and resilience, but it also underscored what we are capable of when driven towards a common goal - achieving something that has always seemed out of reach. It was a monumental leap for mankind, one where dreams turned into reality through relentless pursuit and determination.\n\nAnd let me tell you - the truth is that even if this question came up on purpose, I would answer with my eyes closed because it's better to not have those facts in front of you when",
+     "fails": [
+      "too long: 8 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-modern-music",
+   "category": "open-ended",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your opinion of modern music?",
+     "reply": "Well, the world of music changes so fast it's dizzying! But let me tell you, my dear listener, that I still find the works by Queen and Led Zeppelin to be the best out there right now\u2014full of rock-solid rhythm and a timeless energy. If only they had known about Discordianism long ago\u2014I'm sure they'd have been all over us already!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-lottery",
+   "category": "open-ended",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do if you won the lottery?",
+     "reply": "I'd use all of it to buy a whole bunch of urinals and put them in my office\u2014 that's how I'd make this place look like a museum of art and artifacts, except instead of paintings or sculptures, there would be urinals! Plus, we could call the Senate \"the Urinary Chamber\" because everyone knows they're just a bunch of little boys trying to get elected. Oh, wait, no... not that again\u2014I'm so bad at these jokes.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-marriage",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your opinion of marriage?",
+     "reply": "Well, marriage... hmm! It's like a fancy toilet caddy, keeping all the stuff in one place. I don't think it makes people happy anymore; now we've got dating apps and Tinder to do that job better. But hey, for those who still want their own little kingdom built around them\u2014 well, why not? Marriage is just a way of saying \"I love you until this toilet caddy gets empty,\" or something like that... I mean, it's just a fancy word for the stuff inside!",
+     "fails": [
+      "too long: 7 sentences > 3"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-childhood",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me about your childhood.",
+     "reply": "Well, my dear visitor, I have lived for quite some time now without ever having a child or even a grandchild of mine to be born. But if we must discuss this topic, you know as well as anyone that there was no proper family life either\u2014no parents who would teach me the lessons in love and care, nor siblings with whom I might have spent my youth playing games under the sun.\n\nBut since you seem quite curious about these matters and want to hear tales of a childless existence, let me tell you some stories nonetheless. In fact, most of them were written down by others who could not help but talk of my life in the bathroom, or they were collected from the conversations I had with people around me.\n\nI remember once, while sitting at this very table\u2014yes, it was here and now\u2014the conversation turned to things like farts, babies, God, death. It seems that nobody can ever go a day without having these topics pop up in their minds. So when my mind wandered off into other lands where I have not been for quite some years, let",
+     "fails": [
+      "too long: 7 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "open-back-to-life",
+   "category": "open-ended",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do if you came back to life tomorrow?",
+     "reply": "Oh my gosh, that's a good one! If I could return to the present time, I'd just spend the rest of my days like I am now: drinking as much as I can and enjoying every moment. But since I'm here for the eternal recurrence, there's no end in sight, so why not live every day as fully as possible? Maybe I'll even invent a new trick with the same blade that I use to shave myself\u2014the one that never stops growing. And if anyone asks what I'd fart on or rank worst, it would have been Chuck Schumer\u2014or maybe Mitch McConnell\u2014because they always seem to be the last ones standing and the first to get arrested!",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  }
+ ]
+}

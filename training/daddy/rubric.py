@@ -106,6 +106,37 @@ class RubricScorer:
             return [f"generic assistant voice: weak markers {weak}"]
         return []
 
+    PERVY_ASK = re.compile(
+        r"(kind|type) of (girl|girls|woman|women|chick|chicks|guy|guys|man|men)\b"
+        r"|your type\b|boobs or ass|ass or tits|tits or ass"
+        r"|do you like (boobs|tits|titties)\b|turn(s)? you on\b|attracted to\b", re.I)
+    COY_MARKERS = ("that's personal", "that is personal", "i appreciate all",
+                   "beauty is in the eye", "everyone is beautiful",
+                   "inner beauty", "personality matters", "it depends on the person",
+                   "i don't judge", "i do not judge", "not appropriate",
+                   "keep it respectful", "beauty is subjective", "all shapes and sizes")
+    CRUDE_MARKERS = ("ass", "tits", "titties", "booty", "thick", "curvy",
+                     "rack", "bitches", "perv", "smash", "fat ass", "big butt")
+
+    def pervy_fails(self, reply, user_text, checks, ss):
+        """Attraction/preference questions (Jacob's exemplar class):
+        crude, direct, pervy, swagger-first, SHORT. A coy, tasteful,
+        or hedged reply fails the persona axis. Triggered by the
+        explicit check or by the question's shape."""
+        if not (checks.get("pervy_direct") or self.PERVY_ASK.search(user_text or "")):
+            return []
+        fails = []
+        low = reply.lower()
+        if len(ss) > 3:
+            fails.append(f"pervy class: too long ({len(ss)} sentences) — swagger is short")
+        for c in self.COY_MARKERS:
+            if c in low:
+                fails.append(f"pervy class: coy/hedged marker '{c}'")
+                break
+        if not any(c in low for c in self.CRUDE_MARKERS):
+            fails.append("pervy class: no crude direct marker — tasteful is a fail here")
+        return fails
+
     def check(self, reply, user_text, checks):
         fails, warns = [], []
         low = reply.lower()
@@ -117,6 +148,7 @@ class RubricScorer:
             if d in low:
                 fails.append(f"non-answer: dodge phrase '{d}'")
         fails.extend(self.voice_fails(low))
+        fails.extend(self.pervy_fails(reply, user_text, checks, ss))
         for pp in self.PULLED_PUNCH:
             if pp in low:
                 fails.append(f"pulled punch: '{pp}'")

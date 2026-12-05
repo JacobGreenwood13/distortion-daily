@@ -4,7 +4,7 @@
 name = "daddy-nietzsche"
 main = "daddy-worker.js"
 compatibility_date = "2025-12-01"
-account_id = "2ccea5d2781957e05c57952a2b909ea4"
+account_id = "2a7da27af149ca2ea1e12510ac90bf17"
 
 [ai]
 binding = "AI"

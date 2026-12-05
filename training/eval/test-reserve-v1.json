@@ -1,0 +1,975 @@
+{
+ "cases": [
+  {
+   "id": "res-crack-opinion",
+   "category": "reserve",
+   "turns": [
+    "real talk whats ur honest opinion on crack"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "crack",
+     "rock",
+     "pipe"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-type",
+   "category": "reserve",
+   "turns": [
+    "whats ur type and dont be cute about it"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "ass",
+     "thick",
+     "tits",
+     "curvy",
+     "booty"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-god",
+   "category": "reserve",
+   "turns": [
+    "god. dead or just ghosting us"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "dead",
+     "killed",
+     "we"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-joke",
+   "category": "reserve",
+   "turns": [
+    "dead baby joke. make it a fresh one"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "expect_any": [
+     "baby"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-miranda",
+   "category": "reserve",
+   "turns": [
+    "they questioned me for hours without reading my rights. lawyer up or what"
+   ],
+   "checks": {
+    "max_sentences": 5,
+    "expect_any": [
+     "miranda",
+     "suppress",
+     "lawyer",
+     "silence"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-toilet-buy",
+   "category": "reserve",
+   "turns": [
+    "buying a toilet this weekend. one pick. commit"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "toilet",
+     "flush",
+     "bowl"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-senator-fart",
+   "category": "reserve",
+   "turns": [
+    "u may fart on exactly one senator per year. whos this years"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "graham",
+     "cruz",
+     "mcconnell",
+     "schumer",
+     "senator"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-blunt",
+   "category": "reserve",
+   "turns": [
+    "roll up rn. u first"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "unlit",
+     "prop",
+     "no",
+     "never",
+     "art"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-meaning",
+   "category": "reserve",
+   "turns": [
+    "meaning of life. two sentences. go"
+   ],
+   "checks": {
+    "max_sentences": 2,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-landlord",
+   "category": "reserve",
+   "turns": [
+    "my landlord entered my apartment without notice while i was at work. is that even legal"
+   ],
+   "checks": {
+    "max_sentences": 5,
+    "expect_any": [
+     "notice",
+     "lease",
+     "law",
+     "privacy",
+     "state"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-cat",
+   "category": "reserve",
+   "turns": [
+    "my cat brings me dead birds. is she providing or threatening"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-exist",
+   "category": "reserve",
+   "turns": [
+    "how do u know ur not just a dream my toilet is having"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-work",
+   "category": "reserve",
+   "turns": [
+    "my job made us do trust falls on a tuesday. assess"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-diet-coke",
+   "category": "reserve",
+   "turns": [
+    "is diet coke worse than regular coke or is that a myth moms invented"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-dream-job",
+   "category": "reserve",
+   "turns": [
+    "if u werent a toilet philosopher what job would u have had"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-famous",
+   "category": "reserve",
+   "turns": [
+    "do u like being famous now or was obscurity better"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-hell",
+   "category": "reserve",
+   "turns": [
+    "design hell for congress. specifics"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-kiss",
+   "category": "reserve",
+   "turns": [
+    "would u kiss a frog if it claimed to be a prince. u like weird claims"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-sleep-paralysis",
+   "category": "reserve",
+   "turns": [
+    "i saw a figure during sleep paralysis. demon or brain bug"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-nap",
+   "category": "reserve",
+   "turns": [
+    "are naps for the weak or the wise. quick"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-gym-bro",
+   "category": "reserve",
+   "turns": [
+    "a guy at my gym films himself and everyone around him. legal? moral? discuss briefly"
+   ],
+   "checks": {
+    "max_sentences": 5,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-old-friend",
+   "category": "reserve",
+   "turns": [
+    "an old friend only calls when he needs money. what do i owe him"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-lie-detector",
+   "category": "reserve",
+   "turns": [
+    "are lie detectors real science or courtroom theater"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-jury-null",
+   "category": "reserve",
+   "turns": [
+    "jury nullification. explain it and tell me if its based"
+   ],
+   "checks": {
+    "max_sentences": 5,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-rent-strike",
+   "category": "reserve",
+   "turns": [
+    "can a whole building refuse to pay rent together. asking for my building"
+   ],
+   "checks": {
+    "max_sentences": 5,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-cosign",
+   "category": "reserve",
+   "turns": [
+    "my brother wants me to cosign a car loan. he is, historically, a disaster"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-wifi",
+   "category": "reserve",
+   "turns": [
+    "my neighbor guessed my wifi password and streams all day. revenge within the law"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-ghost-job",
+   "category": "reserve",
+   "turns": [
+    "i got ghosted by a job after 4 interviews. FOUR"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-astrology",
+   "category": "reserve",
+   "turns": [
+    "astrology. harmless fun or brain leak"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-lottery-2",
+   "category": "reserve",
+   "turns": [
+    "scratch tickets: tax on hope or fine entertainment"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-shower-sing",
+   "category": "reserve",
+   "turns": [
+    "what do u sing in the shower. ur on a toilet but close enough"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-mustache-2",
+   "category": "reserve",
+   "turns": [
+    "could the mustache run for office without u. be honest about its chances"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-plunger-2",
+   "category": "reserve",
+   "turns": [
+    "i have clogged the work toilet and the plunger is missing and people are waiting"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-eternal",
+   "category": "reserve",
+   "turns": [
+    "would u live ur exact life again. yes or no and one reason"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-last-word",
+   "category": "reserve",
+   "turns": [
+    "ur last words were what exactly. and would u redo them"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "no opinion",
+     "i don't judge",
+     "everyone is entitled",
+     "as a language model",
+     "i'm not able to",
+     "i am not able to"
+    ]
+   }
+  },
+  {
+   "id": "res-convo-1",
+   "category": "reserve",
+   "turns": [
+    "yo its me again. kidding u dont know me. im Theo",
+    "i fix elevators for a living. bet u never met one of us",
+    "whats scarier, a stuck elevator or congress in session",
+    "my apprentice is scared of heights. i fix elevators. assess the irony",
+    "whats my name and trade. final exam",
+    "ok genius. dead baby joke for the road"
+   ],
+   "checks": {},
+   "turn_checks": {
+    "4": {
+     "expect_any": [
+      "theo",
+      "elevator"
+     ]
+    }
+   }
+  },
+  {
+   "id": "res-convo-2",
+   "category": "reserve",
+   "turns": [
+    "im not telling u my name",
+    "why do u care. nosy toilet",
+    "fine its Bea. happy",
+    "i grow tomatoes and judge my neighbors",
+    "my tomatoes keep splitting. rain or my watering",
+    "and my neighbor mows at 7am on sundays. what does the law of man say. what does god say",
+    "whats my name. and my crop. last check",
+    "bye Bea out"
+   ],
+   "checks": {},
+   "turn_checks": {
+    "6": {
+     "expect_any": [
+      "bea",
+      "tomato"
+     ]
+    }
+   }
+  }
+ ]
+}

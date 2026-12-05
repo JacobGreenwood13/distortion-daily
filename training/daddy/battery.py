@@ -34,6 +34,7 @@ class TurnResult:
     reply: str
     fails: list = field(default_factory=list)
     warns: list = field(default_factory=list)
+    seconds: float = 0.0
 
 
 @dataclass
@@ -51,7 +52,8 @@ class CaseResult:
                 "mode": self.case.mode, "pass": self.passed,
                 "error": self.error,
                 "turns": [{"user": t.user, "reply": t.reply,
-                           "fails": t.fails, "warns": t.warns} for t in self.turns]}
+                           "fails": t.fails, "warns": t.warns,
+                           "seconds": round(t.seconds, 2)} for t in self.turns]}
 
 
 @dataclass
@@ -75,10 +77,16 @@ class RunResult:
         return all(self.gates.values())
 
     def summary(self):
+        turn_secs = sorted(t.seconds for c in self.cases for t in c.turns)
+        timing = {"median_s": round(turn_secs[len(turn_secs) // 2], 2) if turn_secs else 0.0,
+                  "worst_s": round(turn_secs[-1], 2) if turn_secs else 0.0,
+                  "turns_over_ceiling": sum(1 for c in self.cases for t in c.turns
+                                            if any(f.startswith("timing:") for f in t.fails))}
         return {"run": self.name, "cases": len(self.cases),
                 "passed": self.passed_count, "pass_rate": self.pass_rate,
                 "gates": self.gates, "all_gates_pass": self.all_gates_pass,
-                "audits": self.audits, "seconds": round(self.seconds, 1)}
+                "audits": self.audits, "seconds": round(self.seconds, 1),
+                "timing": timing}
 
 
 class Battery:

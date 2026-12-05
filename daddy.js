@@ -15,12 +15,17 @@
      5. runs every model reply through the RepetitionGuard before it
         is shown: a duplicate sentence is never displayed,
      6. passes mode (button) + typed input to the model, blended.
-   The brain loads through a CASCADE (WebLLM 3B, WebLLM 1.5B,
-   ONNX 1.5B on WASM, ONNX 0.5B on WASM): any failure steps down
-   automatically, status shows in one line that updates in place,
-   and messages sent while loading are queued and answered by
-   whichever tier lands. No terminal could-not-load state exists,
-   and no scripted answer exists anywhere in this file. */
+   The brain loads through a CASCADE: a hosted Worker brain when
+   wired (DN_WORKER_URL), else the local WebGPU brains — the 1.5B
+   graphics brain answers first, the 3B/7B step up in the background
+   only where pre-flight memory gating proves headroom. Any failure
+   steps down automatically, a watchdog executes a brain that dies
+   mid-answer and the pending question is re-answered, status shows
+   in one line that updates in place, and messages sent while
+   loading are queued and answered by whichever brain lands. The
+   WASM/CPU tiers were removed on Jacob's verdict (too slow). No
+   terminal could-not-load state exists, and no scripted answer
+   exists anywhere in this file. */
 (function(){
 "use strict";
 
@@ -719,7 +724,7 @@ function revealReply(p, fullText){
 }
 
 /* ---------- in-browser neural network — the cascade ----------
-   Four tiers (ENGINE_TIERS), one rule: he answers. A tier that fails
+   GPU tiers (ENGINE_TIERS) plus the hosted Worker brain, one rule: he answers. A tier that fails
    or times out steps down to the next; the current tier is retried
    once on a transient failure first. The same brain prompt and the
    same RepetitionGuard drive every tier. Status lives in ONE line
@@ -845,7 +850,7 @@ function loadTierEngine(tier, progressCb){
    brain dies or stalls, the watchdog kills it and the local GPU
    cascade takes over (deadTiers[-1] keeps the shell from retrying
    it this session). Empty URL = hosted tier disabled. */
-var DN_WORKER_URL = "";
+var DN_WORKER_URL = "https://daddy-nietzsche.triskaidekaphobiajake.workers.dev";
 function makeHostedEngine(){
   var ctrl = null;
   function payload(opts, stream){
