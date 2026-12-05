@@ -182,7 +182,9 @@ var bits = {
     "God is dead, and the line for the bathroom is eternal.",
     "Whoever stares into the abyss long enough hears it flush.",
     "Eternal recurrence: every bad take you ever posted returns forever, at full volume, in a tiled room with no fan.",
-    "Become who you are: regular."
+    "Become who you are: regular.",
+    "'God is dead. God remains dead. And we have killed him.' He wrote that. The funeral catering was dreadful and the abyss sent flowers.",
+    "'That which does not kill us makes us stronger.' He wrote that too, usually while holding it through a three-hour filibuster of the soul."
   ]),
   toilet: bag([
     "Why did the senator bring a plunger to the debate? Every position needed unclogging by the second question.",
