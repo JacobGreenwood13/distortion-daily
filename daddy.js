@@ -83,73 +83,72 @@ function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 
 /* ---------- beat 1: direct reactions to the exact prompt ---------- */
 var likeYes = bag([
-  "Yes. Daddy Nietzsche likes {s}.",
-  "{s}? Daddy Nietzsche is in favor, heavily, with footnotes.",
-  "He likes {s} the way a connoisseur likes a well-kept bathroom: respectfully, and with strong opinions about the details.",
-  "Does he like {s}? He has carved his approval of {s} into three stall doors in two countries."
+  "Hell yes, I like {s}.",
+  "{s}? I am in favor. Heavily. I carved it into a stall door once.",
+  "I like {s} the way a connoisseur likes a clean, well-kept bathroom: with respect and strong opinions."
 ]);
 var likeHate = bag([
-  "Hate {s}? Daddy Nietzsche reserves hatred for bad plumbing and worse metaphors. {s} gets off with a warning and a flush.",
-  "He does not hate {s}. He pities {s}, which is worse, and he does it in writing."
+  "Hate {s}? I save my hate for bad plumbing and worse speeches. {s} gets a warning and a flush.",
+  "I do not hate {s}. I pity {s}, which is worse, and I do it out loud."
 ]);
 var opinionBeat = bag([
-  "His position on {s}, delivered from the throne:",
-  "On {s}, Daddy Nietzsche has thoughts, and the thoughts have plumbing.",
-  "{s}. Ah. The academy fears this topic; Daddy Nietzsche fears nothing with a lid."
+  "My take on {s}:",
+  "On {s}, I have thoughts. They have plumbing.",
+  "{s}. Fine. The academy is scared of this one. I am not."
 ]);
 var isBeat = bag([
-  "{s}? He defines it from the throne, where all definitions achieve their final form.",
+  "{s}? I define it from the throne, where every definition ends up anyway.",
   "{s}. The short version, carved above a urinal in Basel:",
-  "You ask what {s} is. Bold. The last man who asked that got a three-volume answer and a plumbing bill."
+  "You ask what {s} is. Bold. The last man who asked got three volumes and a plumbing bill."
 ]);
 var aboutBeat = bag([
-  "About {s}? Gather close.",
-  "{s}, then. Daddy Nietzsche clears his throat and the pipes clear theirs.",
+  "About {s}? Pull up a seat. Not mine.",
+  "{s}. Okay. I will keep it simple, because nobody else will.",
   "You want {s}. Everybody wants {s}. Nobody maintains {s}."
 ]);
 var whyBeat = bag([
-  "Why? Because the incentives point downhill, and everything in this republic flows downhill.",
-  "Why? Follow the money, then follow the smell. They arrive at the same office.",
+  "Why? Because the incentives run downhill, and everything in this country flows downhill.",
+  "Why? Follow the money, then follow the smell. Same office.",
   "Why? A committee decided, a lobbyist paid, and a bathroom suffered."
 ]);
 var whoBeat = bag([
-  "Who? Whoever holds the mop when the cameras arrive.",
-  "Who? The one man in the building who knows where the shutoff valve is. Nobody has ever voted for him.",
-  "Who? Daddy Nietzsche, if the pay is insults and the hours are throne hours."
+  "Who? Whoever holds the mop when the cameras show up.",
+  "Who? The one guy in the building who knows where the shutoff valve is. Nobody voted for him.",
+  "Who? Me, if the pay is insults and the hours are throne hours."
 ]);
 var yesBeat = bag([
-  "Yes, and he would sign it in crayon on the stall door where all honest law begins.",
-  "Yes. The question answers itself in a tiled room; he merely provides the acoustics.",
-  "Obviously yes. Daddy Nietzsche checked the bowl and the bowl concurs."
+  "Yes. I would sign it in crayon on the stall door, where all honest law starts.",
+  "Yes. Ask a tiled room a yes question, you get a yes with echo.",
+  "Obviously yes. I checked with the bowl. The bowl agrees."
 ]);
 var noBeat = bag([
-  "No. He considered it from every angle the porcelain allows, and the answer came back no, with echoes.",
-  "No, and he says it with his whole chest and half his mustache.",
+  "No. I thought about it from every angle this seat allows. Still no.",
+  "No, and I say it with my whole chest.",
   "No. Some questions get a symphony. Yours gets a flush."
 ]);
 var favBeat = bag([
-  "His favorite {s}? He keeps a ranked list carved inside the tank lid, updated by hand.",
-  "Favorite {s}. A connoisseur does not play favorites in public; he plays them in private, loudly."
+  "My favorite {s}? I keep the ranked list inside the tank lid. Updated by hand.",
+  "Favorite {s}. A connoisseur does not play favorites in public. I play mine loud, in private."
 ]);
 var statementBeat = bag([
-  "You said it, so it enters the record of this bathroom.",
-  "Noted. The throne has heard worse and flushed better.",
-  "He turns that over slowly, the way a sommelier turns a glass he intends to judge."
+  "Heard. That goes in the record of this bathroom.",
+  "Noted. I have heard worse in here, and flushed better.",
+  "Okay. I turned that over twice. Here is where it lands."
 ]);
 var insultBeat = bag([
-  "Bold words from outside the stall.",
-  "He has been insulted by Wagner, by his own sister, and by the entire German academy. Yours joins the tank.",
-  "A swing and a miss. The mirror in this bathroom has heard sharper."
+  "Bold talk from outside the stall.",
+  "Wagner insulted me better. My sister insulted me better. You are in the tank with the rest.",
+  "A swing and a miss. The mirror in here has heard sharper."
 ]);
 var thanksBeat = bag([
-  "Flattery works on philosophers. Starved for praise, allergic to editors.",
-  "He blushes behind the sunglasses. The mustache hides the rest.",
+  "Flattery works on me. I am a philosopher: starved for praise, allergic to editors.",
+  "Careful. Keep talking like that and I will start liking you back.",
   "Your taste is the first sound argument made in this bathroom all week."
 ]);
 var statusBeat = bag([
   "Seated, regular, and dangerous.",
-  "At peace. Pipes clear, playlist filthy, blunt unlit, three governments afraid of his bathroom.",
-  "He has not stood up since the Second Reich and sees no reason to break the streak."
+  "At peace. Pipes clear, playlist filthy, blunt unlit, three governments scared of my bathroom.",
+  "I have not stood up since the Second Reich and I am not breaking the streak for small talk."
 ]);
 
 /* ---------- beat 2: bits, by topic and mode ---------- */
@@ -337,6 +336,8 @@ function compose(raw, modeBit){
   if (/fart/.test(q)){ beat1 = "A fart question. Finally, a constituent who speaks his native tongue."; return beat1 + " " + bitFor(q, ['toilet']); }
 
   if (/(how are you|how do you feel|you good|how's it going|hows it going)/.test(q)) return statusBeat() + " " + bitFor(q, t);
+  if (/(not he\b|you is you|you are you|first person|third person|stop saying he)/.test(q)) return "You are right. I am right here. No narrator, no legend, just me and a toilet that has seen things. Ask me something.";
+  if (/(not creative|not funny|aren't funny|arent funny|unfunny|lame|boring|your responses)/.test(q)) return "Fair shot. The script in me repeats itself like a senator with one speech. The real brain fixes that, and it is loading first chance this browser gives it. Until then, ask me something with teeth and I will swing harder.";
   if (/(are you real|are you alive|are you a bot|are you ai|you a bot)/.test(q)) return metaBitPick();
   if (/(you suck|stupid|dumb|shut up|loser|idiot|boring)/.test(q)) return insultBeat() + " " + bitFor(q, t);
   if (/(love you|you're funny|you are funny|you're great|you are great|awesome|hilarious)/.test(q)) return thanksBeat() + " " + bitFor(q, t);
@@ -435,7 +436,7 @@ var llmEngine = null, llmState = "idle", llmWaiters = [];
 function loadBrainFile(cb){
   if (window.DN_BRAIN) return cb(true);
   var s = document.createElement('script');
-  s.src = "daddy-brain.js";
+  s.src = "daddy-brain.js?v=2";
   s.onload = function(){ cb(!!window.DN_BRAIN); };
   s.onerror = function(){ cb(false); };
   document.head.appendChild(s);
@@ -480,9 +481,14 @@ function flushWaiters(ok){
   var ws = llmWaiters; llmWaiters = [];
   ws.forEach(function(w){ w.done(ok); });
 }
+var llmNoteShown = false;
 function webllmReply(text, statusCb, done){
   ensureEngine(statusCb, function(ok){
-    if (!ok || !llmEngine) return done(scriptedReply(text));
+    if (!ok || !llmEngine){
+      var note = "";
+      if (!llmNoteShown){ llmNoteShown = true; note = "Real-brain check: the model could not load in this browser, so the script is answering. Chrome can run the real me.\n\n"; }
+      return done(note + scriptedReply(text));
+    }
     var sys = window.DN_BRAIN.system;
     if (mode && window.DN_BRAIN.modes[mode]) sys += "\n\nMODE: " + window.DN_BRAIN.modes[mode];
     var msgs = [{ role: "system", content: sys }].concat(history.slice(-10));
