@@ -49,14 +49,15 @@ console.log('ALL JS TESTS PASS');
 
 // --- cascade: tier table + status text ---
 const T = M.ENGINE_TIERS;
-assert.strictEqual(T.length, 4);
-assert.deepStrictEqual(T.map(t => t.kind), ["webllm", "webllm", "onnx", "onnx"]);
-assert.strictEqual(T[0].model, "Qwen2.5-3B-Instruct-q4f16_1-MLC");
-assert.strictEqual(T[1].model, "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
-assert.strictEqual(T[2].model, "onnx-community/Qwen2.5-1.5B-Instruct");
-assert.strictEqual(T[3].model, "onnx-community/Qwen2.5-0.5B-Instruct");
+assert.strictEqual(T.length, 5);
+assert.deepStrictEqual(T.map(t => t.kind), ["webllm", "webllm", "webllm", "onnx", "onnx"]);
+assert.strictEqual(T[0].model, "Qwen2.5-7B-Instruct-q4f16_1-MLC");
+assert.strictEqual(T[1].model, "Qwen2.5-3B-Instruct-q4f16_1-MLC");
+assert.strictEqual(T[2].model, "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
+assert.strictEqual(T[3].model, "onnx-community/Qwen2.5-1.5B-Instruct");
+assert.strictEqual(T[4].model, "onnx-community/Qwen2.5-0.5B-Instruct");
 assert.ok(T.every(t => t.timeoutMs >= 300000));
-const s0 = M.tierStatusText(0, 42), s2 = M.tierStatusText(2, 0);
+const s0 = M.tierStatusText(0, 42), s3 = M.tierStatusText(3, 0);
 assert.ok(s0.includes("42%"));
-assert.notStrictEqual(s0, s2);
+assert.notStrictEqual(s0, s3);
 console.log("CASCADE TESTS PASS");

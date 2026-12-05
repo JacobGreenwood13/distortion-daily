@@ -329,6 +329,8 @@ Conversation.prototype.priorReplies = function(){
    and the same RepetitionGuard. There is no terminal "could not
    load" state. */
 var ENGINE_TIERS = [
+  { kind: "webllm", model: "Qwen2.5-7B-Instruct-q4f16_1-MLC",
+    approx: "~4.7 GB, WebGPU, strong devices", timeoutMs: 600000 },
   { kind: "webllm", model: "Qwen2.5-3B-Instruct-q4f16_1-MLC",
     approx: "~1.75 GB, WebGPU", timeoutMs: 420000 },
   { kind: "webllm", model: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
@@ -342,7 +344,8 @@ function tierStatusText(idx, pct){
   var p = (pct != null && pct > 0) ? " — " + pct + "%" : "";
   var base = [
     "Waking the big brain" + p + " (one-time download; it stays on this device).",
-    "That brain was too heavy for this device — fetching a lighter one, same mouth" + p + ".",
+    "That brain was too heavy for this device — stepping down a size, same mouth" + p + ".",
+    "Lighter brain, same mouth" + p + ".",
     "No graphics brain in this browser — switching to the slow-cooked brain" + p + ".",
     "Down to the pocket brain — small, stubborn, still me" + p + "."
   ];
