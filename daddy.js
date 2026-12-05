@@ -72,7 +72,7 @@ var greetings = [
 ];
 
 var monuments = ["the White House","the Empire State Building","the Capitol dome","Mount Rushmore","the Pentagon","the Lincoln Memorial","the Washington Monument","the Federal Reserve building","the Supreme Court","the Hoover Dam","the Statue of Liberty","the IRS headquarters"];
-var shapes = ["a giant turd, bronzed, steaming on ceremonial occasions","a 500-foot urinal that shoots lemonade across five zip codes","a colossal bidet that baptizes lobbyists on entry","a plunger the size of a Saturn V rocket","a whoopee cushion that farts the national anthem at noon daily","a toilet bowl auditorium where every seat faces a mirror","a golden shower head that rains expired campaign promises","a septic tank shaped like a ballot box, because the symbolism writes itself","a roll of toilet paper unspooling the entire federal budget, single ply","a porta-potty labyrinth with no exit, in honor of the legislative process"];
+var shapes = ["a giant turd, bronzed, steaming on ceremonial occasions","a 500-foot urinal that shoots lemonade across five zip codes","a colossal bidet that baptizes lobbyists on entry","a plunger the size of a Saturn V rocket","a whoopee cushion that farts the national anthem at noon daily","a toilet bowl auditorium where every seat faces a mirror","a golden shower head that rains expired campaign promises","a septic tank shaped like a ballot box","a roll of toilet paper unspooling the entire federal budget, single ply","a porta-potty labyrinth with no exit, in honor of the legislative process"];
 var reasons = ["because the plumbing of this republic has been backed up since 1789","because every policy that comes out of that building already belongs in one","because honesty in architecture is the first reform","because the tourists deserve a landmark that tells the truth","because the sewers have carried the real workload of democracy for centuries","because future historians need the summary in one glance"];
 
 function campaign(){
@@ -153,13 +153,56 @@ var dada = [
   "Zrblat! The cabbage caucus filibusters the moon. Five tons of flax, no refunds, the horse has left the cathedral."
 ];
 
+var senators = ["Chuck Schumer","John Thune","Lindsey Graham","Ted Cruz","Rand Paul","Bernie Sanders","Elizabeth Warren","Mitch McConnell","Josh Hawley","Rick Scott"];
+var fartReasons = ["he filibustered a lunch order once","his voice carries like a tuba in a tiled room and the acoustics demand it","he has been holding that speech in since 2009 and the chamber deserves the release","every one of his press releases reads like it was already one","he voted present on the smell and somebody must take a position"];
+function fartAnswer(){
+  return "Easy. " + pick(senators) + ", and it is not close: " + pick(fartReasons) + ". Daddy Nietzsche would do it during the quorum call so it enters the Congressional Record. History demands documentation.";
+}
+
+var nameBank = [
+  {k:/(schumer)/, r:"Schumer runs the Senate now, which means the bathroom schedule finally has an author. Daddy Nietzsche respects any man who can hold a caucus and a straight face through that smell."},
+  {k:/(cruz)/, r:"Ted Cruz is what happens when a debate club gains sentience inside a rest stop. Daddy Nietzsche says this with love and a can of air freshener."},
+  {k:/(graham)/, r:"Lindsey Graham has fainted on more couches than a Victorian widow and agreed with every man who ever handed him a fan. The vapors, children. The vapors."},
+  {k:/(pelosi)/, r:"Pelosi ran that chamber like a head nurse runs a ward: clipboard, ice water, and no mercy for malingerers. Retired to the good bathroom, the one with the lock that works."},
+  {k:/(biden)/, r:"Biden is out to pasture, mumbling to the cornpop in all of us. Daddy Nietzsche wishes him a porch, a dog, and a bathroom on the same floor."},
+  {k:/(vance)/, r:"Vance wrote a book about a hill and now lives in a house with more bathrooms than the whole holler. Daddy Nietzsche calls that the American Dream with indoor plumbing."},
+  {k:/(newsom)/, r:"Newsom has the hair of a man who has never once waited for a stall. That is his whole platform and Daddy Nietzsche cannot unsee it."},
+  {k:/(aoc|ocasio)/, r:"AOC livestreams from the hallway while the chamber argues about the hallway. Daddy Nietzsche notes she is the only one who brought her own lighting to the restroom of state."},
+  {k:/(trump)/, r:"Every president eventually becomes a bathroom remodel: expensive, gold-plated, and somebody has to clean it up after. Daddy Nietzsche judges all of them by the flush."}
+];
+
+var whyBank = [
+  "Why? Because the pipes were laid by dead men who assumed the future would maintain them, and the future chose to hold hearings about the pipes instead. Next question.",
+  "Why? Incentives, child. Everybody in the building gets paid the same whether the toilet flushes or floods, so the building floods with great ceremony and a task force.",
+  "Why? Because a man who cannot be embarrassed cannot be governed, and embarrassment requires a working mirror, and the mirrors were cut for cost in 1994."
+];
+
+var whoBank = [
+  "Who? The plumber, if this country ever elects one. Until then: whoever is holding the mop when the cameras arrive gets the credit and the smell.",
+  "Whoever brings his own toilet paper to the republic gets Daddy Nietzsche's vote. Self-reliance is the whole philosophy; the rest is commentary and grout."
+];
+
+var yesNoBank = [
+  "Yes, and Daddy Nietzsche would sign it in crayon on the stall door where all honest law begins.",
+  "No. Daddy Nietzsche considered it from every angle the porcelain allows, and the answer came back no, with echoes.",
+  "Obviously. The question answers itself in a tiled room. Daddy Nietzsche merely provides the acoustics."
+];
+
 function respond(raw){
   var q = raw.toLowerCase();
+  var i;
+  for (i = 0; i < nameBank.length; i++){ if (nameBank[i].k.test(q)) return nameBank[i].r; }
+  if (/fart/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)) return fartAnswer();
+  if (/fart/.test(q)) return pick(toiletJokes);
+  if (/^(which|what) senator/.test(q)) return fartAnswer();
+  if (/^why/.test(q)) return pick(whyBank);
+  if (/^who/.test(q)) return pick(whoBank);
+  if (/^(do you|are you|can you|will you|should|is it|did you)/.test(q) && Math.random() < 0.75) return pick(yesNoBank);
   if (/(campaign|run for|office|platform|vote)/.test(q)) return campaign();
   if (/(discordian|eris|fnord|pope|discordia)/.test(q)) return pick(discordian);
   if (/(philosoph|nietzsche|god is dead|meaning|abyss|wisdom)/.test(q)) return pick(philosophy);
   if (/(joke|funny|make me laugh)/.test(q)) return pick(toiletJokes);
-  if (/(congress|senate|house|lawmaker|filibuster)/.test(q)) return pick(congress);
+  if (/(congress|senate|senator|senators|house|lawmaker|filibuster)/.test(q)) return pick(congress);
   if (/(democrat|republican|party|parties|liberal|conservative)/.test(q)) return pick(parties);
   if (/(trump|president|white house)/.test(q)) return pick(trump);
   if (/(money|debt|tax|inflation|econom|budget|fed)/.test(q)) return pick(money);
