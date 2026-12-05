@@ -54,9 +54,15 @@ class ModelServer:
 
     def chat(self, messages, decoding=None, timeout=600):
         d = decoding or DecodingConfig()
-        body = json.dumps({"messages": messages, "temperature": d.temperature,
-                           "top_p": d.top_p, "repeat_penalty": d.repeat_penalty,
-                           "max_tokens": d.max_tokens, "stream": False}).encode()
+        payload = {"messages": messages, "temperature": d.temperature,
+                   "top_p": d.top_p, "repeat_penalty": d.repeat_penalty,
+                   "frequency_penalty": d.frequency_penalty,
+                   "presence_penalty": d.presence_penalty,
+                   "stop": ["\nUser:", "User:", "\nVisitor:"],
+                   "max_tokens": d.max_tokens, "stream": False}
+        if d.seed is not None:
+            payload["seed"] = d.seed
+        body = json.dumps(payload).encode()
         req = urllib.request.Request(self.cfg.url + "/v1/chat/completions",
                                      data=body,
                                      headers={"Content-Type": "application/json"})
@@ -100,15 +106,7 @@ class BatteryRunner:
         rep_report = rep.report()
         prof_report = prof.audit(prof_input)
         meme_report = MemeabilitySpotCheck().check(prof_input)
-        hard_fails = any(
-            f.startswith(("non-answer", "third-person"))
-            for c in result.cases for t in c.turns for f in t.fails)
-        result.gates = {
-            "non_answer_or_third_person_free": not hard_fails,
-            "zero_duplicate_sentences": not rep_report["duplicate_sentences"],
-            "zero_duplicate_openers": not rep_report["duplicate_openers"],
-            "not_sanitized": not prof_report["sanitized"],
-        }
+        result.gates = compute_gates(result, rep_report, prof_report)
         result.audits = {"repetition": {k: v for k, v in rep_report.items() if k != "clean"},
                          "profanity": prof_report,
                          "memeability": meme_report}
@@ -123,6 +121,57 @@ class BatteryRunner:
         return p
 
 
+def compute_gates(result, rep_report, prof_report):
+    """The full gate table for a scored run. Used for the shown
+    (guarded) replies and, via rescore_raw, for the raw model."""
+    hard_fails = any(
+        f.startswith(("non-answer", "third-person"))
+        for c in result.cases for t in c.turns for f in t.fails)
+    within = {}
+    for norm, wheres in rep_report["duplicate_sentences"].items():
+        case_ids = [w.split("#")[0] for w in wheres]
+        if len(case_ids) != len(set(case_ids)):
+            within[norm] = wheres
+    return {
+        "non_answer_or_third_person_free": not hard_fails,
+        "zero_duplicate_sentences": not rep_report["duplicate_sentences"],
+        "zero_duplicate_openers": not rep_report["duplicate_openers"],
+        "zero_within_conversation_repeats": not within,
+        "not_sanitized": not prof_report["sanitized"],
+    }
+
+
+def rescore_raw(battery, records, run_name):
+    """Rebuild a RunResult from the guard's first-attempt (raw model)
+    replies, in the same case/turn order the runner produced them, so
+    raw-model gates can be reported next to with-guard gates."""
+    scorer = RubricScorer()
+    result = RunResult(name=run_name + "-rawmodel")
+    rep = RepetitionAuditor()
+    prof = ProfanityAuditor()
+    prof_input = []
+    idx = 0
+    for case in battery.cases:
+        cres = CaseResult(case=case)
+        for ti, user_text in enumerate(case.turns):
+            rec = records[idx] if idx < len(records) else {"raw": ""}
+            idx += 1
+            reply = rec.get("raw") or ""
+            fails, warns = scorer.check(reply, user_text,
+                                        case.checks_for(ti))
+            cres.turns.append(TurnResult(user_text, reply, fails, warns))
+            rep.add(reply, f"{case.id}#{ti}")
+            prof_input.append((case.category, reply))
+        result.cases.append(cres)
+    rep_report = rep.report()
+    prof_report = prof.audit(prof_input)
+    result.gates = compute_gates(result, rep_report, prof_report)
+    result.audits = {"repetition": {k: v for k, v in rep_report.items()
+                                    if k != "clean"},
+                     "profanity": prof_report}
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prompt", required=True)
@@ -134,6 +183,14 @@ def main():
                     help="dev battery short file only (skip long cases)")
     ap.add_argument("--only", default="")
     ap.add_argument("--temp", type=float, default=0.9)
+    ap.add_argument("--repeat-penalty", type=float, default=1.12)
+    ap.add_argument("--freq-penalty", type=float, default=0.0)
+    ap.add_argument("--pres-penalty", type=float, default=0.0)
+    ap.add_argument("--guard", action="store_true",
+                    help="wrap generation in the RepetitionGuard")
+    ap.add_argument("--guard-seed", type=int, default=1234,
+                    help="seed for the guard's per-attempt seed stream; "
+                         "vary it across verification runs")
     args = ap.parse_args()
 
     paths = Paths()
@@ -149,23 +206,62 @@ def main():
     if args.only:
         battery = battery.filter(args.only.split(","))
 
+    base_decoding = DecodingConfig(
+        temperature=args.temp, repeat_penalty=args.repeat_penalty,
+        frequency_penalty=args.freq_penalty,
+        presence_penalty=args.pres_penalty)
     server = None
+    srv = None
     if args.gguf:
         server = ModelServer(args.gguf, paths)
         server.start()
-        chat_fn = lambda m: server.chat(m, DecodingConfig(temperature=args.temp))
+        srv = server
     else:
         cfg = ServerConfig()
         if args.server:
             cfg.host, cfg.port = args.server.replace("http://", "").split(":")
             cfg.port = int(cfg.port)
         srv = ModelServer(paths.gguf_3b, paths, cfg)
-        chat_fn = lambda m: srv.chat(m, DecodingConfig(temperature=args.temp))
+    chat_fn = lambda m: srv.chat(m, base_decoding)
+    guard = None
+    if args.guard:
+        from daddy.guard import GuardedChat
+        guard = GuardedChat(
+            lambda m, d: srv.chat(m, d), base_decoding,
+            prompt_text=system_prompt, rng_seed=args.guard_seed)
+        chat_fn = guard
     try:
         runner = BatteryRunner()
         result = runner.run(battery, chat_fn, system_prompt, modes, args.run_name)
-        runner.save(result, paths.runs)
-        print(json.dumps(result.summary(), indent=1))
+        out_path = runner.save(result, paths.runs)
+        summary = result.summary()
+        summary["decoding"] = {"temperature": args.temp,
+                               "repeat_penalty": args.repeat_penalty,
+                               "frequency_penalty": args.freq_penalty,
+                               "presence_penalty": args.pres_penalty}
+        summary["prompt"] = str(args.prompt)
+        if guard is not None:
+            summary["guard"] = {
+                "calls": len(guard.records),
+                "regen": sum(1 for r in guard.records
+                             if r["resolution"] == "guard-regen"),
+                "strip": sum(1 for r in guard.records
+                             if r["resolution"] == "guard-strip"),
+                "raw_dup_sentences": sum(len(r["raw_dups"])
+                                         for r in guard.records),
+            }
+            raw_result = rescore_raw(battery, guard.records, args.run_name)
+            summary["raw_model"] = raw_result.summary()
+            data = json.loads(out_path.read_text())
+            data["summary"] = summary
+            data["raw_model_results"] = [c.to_dict()
+                                         for c in raw_result.cases]
+            out_path.write_text(json.dumps(data, indent=1))
+            log_path = Path(paths.runs, f"{args.run_name}-guardlog.jsonl")
+            with log_path.open("w") as fh:
+                for rec in guard.records:
+                    fh.write(json.dumps(rec) + "\n")
+        print(json.dumps(summary, indent=1))
     finally:
         if server:
             server.stop()

@@ -49,7 +49,10 @@ class DecodingConfig:
     temperature: float = 0.9
     top_p: float = 0.95
     repeat_penalty: float = 1.12
-    max_tokens: int = 300
+    max_tokens: int = 220
+    frequency_penalty: float = 0.0
+    presence_penalty: float = 0.0
+    seed: int = None
 
 
 @dataclass

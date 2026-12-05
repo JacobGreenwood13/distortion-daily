@@ -25,8 +25,8 @@ CORRECTION_PATTERNS = [
 ]
 
 FACT_PATTERNS = [
-    (r"\bmy name is ([A-Z][a-z]+)", "name"),
-    (r"\bi'?m ([A-Z][a-z]+)\b", "name"),
+    (r"\b[Mm]y name is ([A-Z][a-z]+)", "name"),
+    (r"\b[Ii]'?m ([A-Z][a-z]+)\b", "name"),
     (r"\bi (?:work as|am) an? ([a-z ]{3,30}?)(?:\.|,|$)", "job"),
     (r"\bi live in ([A-Z][a-zA-Z ]+?)(?:\.|,|$)", "lives_in"),
     (r"\bi(?:'m| am) moving to ([A-Z][a-zA-Z ]+?)(?:\.|,|$)", "moving_to"),
@@ -98,14 +98,19 @@ class Conversation:
     fills, the oldest messages fold into the summary text.
     """
 
-    def __init__(self, memory=None, window=24):
+    def __init__(self, memory=None, window=24, profile=None):
         self.messages = []            # full history, user/assistant dicts
         self.summary = ""             # rolling summary of folded turns
         self.memory = memory or MemoryStore()
         self.window = window
+        # session-only code-switching profile (daddy.profile); never
+        # persisted, dies with this Conversation object
+        from daddy.profile import SessionProfile
+        self.profile = profile or SessionProfile()
 
     def add_user(self, text):
         self.memory.observe_user(text)
+        self.profile.observe(text)
         self.messages.append({"role": "user", "content": text})
         self._fold()
 
@@ -129,6 +134,9 @@ class Conversation:
         block = self.memory.prompt_block()
         if block:
             sys += "\n\n" + block
+        pblock = self.profile.prompt_block()
+        if pblock:
+            sys += "\n\n" + pblock
         if self.summary:
             sys += ("\n\nEARLIER IN THIS CONVERSATION (summary, oldest first): "
                     + self.summary)
