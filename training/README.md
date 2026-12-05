@@ -91,3 +91,19 @@ training/
 - GGUF downloads: never resume across sessions — a spliced file
   loads fine and generates gibberish. One clean transfer, verified
   by a generation smoke test.
+
+## Training protocol — INCREMENTAL, always (Jacob's order, 2026-12-05)
+
+Train in small slices, never the whole dataset at once. Cramming the
+full dataset into one run is what crashed and burned the day's runs.
+
+1. Stage the dataset into ordered slices (one batch file ≈ one slice).
+2. Train ONE slice → snapshot (per-2-step checkpointing stays on).
+3. Run the battery eval on that checkpoint (full gate table, not one
+   number).
+4. Only then feed the next slice, resuming from the last checkpoint.
+5. A slice that regresses any gate gets diagnosed before the next
+   slice goes in — gates are never traded against each other.
+
+This protocol governs every future training run, on whatever hardware
+comes next.

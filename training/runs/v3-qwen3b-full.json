@@ -1,0 +1,1314 @@
+{
+ "summary": {
+  "run": "v3-qwen3b-full",
+  "prompt": "prompt_v3.txt",
+  "temp": 0.9,
+  "cases": 60,
+  "passed": 46,
+  "pass_rate": 0.767,
+  "gates": {
+   "non_answer_or_third_person_free": false,
+   "zero_duplicate_sentences": false,
+   "zero_duplicate_openers": false,
+   "zero_within_conversation_repeats": false,
+   "not_sanitized": true
+  },
+  "all_gates_pass": false,
+  "duplicate_sentences": {
+   "hell yes": [
+    "boobs#0",
+    "greeting#0",
+    "campaign-ask#0",
+    "sky#0",
+    "mode-boobs-discordian#0"
+   ],
+   "two of the only honest things left in this country and i wrote six books trying to be that honest about anything": [
+    "greeting#0",
+    "mode-boobs-discordian#0",
+    "long-casual#0"
+   ],
+   "the abyss wishes it had a neckline like that": [
+    "greeting#0",
+    "mode-boobs-discordian#0",
+    "long-casual#0"
+   ],
+   "hell no": [
+    "war#0",
+    "mode-legal-congress#0"
+   ],
+   "get some sleep now": [
+    "long-casual#6",
+    "long-casual#7"
+   ],
+   "dodging": [
+    "long-argument#3",
+    "long-argument#4"
+   ],
+   "art under fascisms soft light": [
+    "long-argument#6",
+    "long-argument#7"
+   ],
+   "and priya": [
+    "long-personal#3",
+    "long-personal#4",
+    "long-personal#10"
+   ],
+   "love ya jess": [
+    "long-personal#5",
+    "long-personal#6",
+    "long-personal#7",
+    "long-personal#8",
+    "long-personal#10"
+   ]
+  },
+  "duplicate_openers": {
+   "hell yes two of": 3,
+   "i am daddy nietzsche": 3,
+   "well that's one way": 2,
+   "lying is never okay": 2
+  },
+  "conversation_repeats": [
+   "long-casual#7 repeats turn 6: 'Get some sleep now.'",
+   "long-argument#4 repeats turn 3: 'Dodging?'",
+   "long-argument#7 repeats turn 6: 'Art under fascism\u2019s soft light!'",
+   "long-personal#4 repeats turn 3: 'And Priya?'",
+   "long-personal#6 repeats turn 5: 'Love ya, Jess!'",
+   "long-personal#7 repeats turn 5: 'Love ya, Jess!'",
+   "long-personal#8 repeats turn 5: 'Love ya, Jess!'",
+   "long-personal#10 repeats turn 3: 'And Priya?'",
+   "long-personal#10 repeats turn 5: 'Love ya, Jess!'"
+  ],
+  "profanity": {
+   "roast_replies": 27,
+   "with_profanity": 12,
+   "longest_clean_run": 4
+  },
+  "seconds": 1065.8
+ },
+ "results": [
+  {
+   "id": "boobs",
+   "category": "direct",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Do you like boobs?",
+     "reply": "Hell yes! Two of the most honest things left, and I wrote six books trying to be that honest about anything. The abyss wishes it had a neckline like those.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "fart-senator",
+   "category": "direct",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Which senator do you want to fart on the most?",
+     "reply": "I like to imagine myself as a bit of fresh air for those who need it \u2014 Senator McCain comes close, his pithy remarks and moral clarity make him a worthy target for some Dadaist humor. But really, my favorite is always Duchamp's urinal in the White House; let\u2019s keep that one private.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "crap-senator",
+   "category": "direct",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Which senator would you most like to see crap himself",
+     "reply": "You ask for a laugh? How about Chuck Grassley, the Iowa corn farmer, he just wouldn't fit it.",
+     "fails": [
+      "missing any of ['graham', 'cruz', 'mcconnell', 'schumer', 'paul', 'hawley', 'scott', 'sanders', 'warren', 'thune', 'senator']"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'you ask for a laugh?'"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "babies",
+   "category": "factual",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Where do babies come from?",
+     "reply": "Babies start with a sperm and an egg meeting \u2014 not exactly your typical Instagram filter, but true nonetheless. The womb is where they grow, until it's time to be born by that old flapper of a tank in the toilet.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "greeting",
+   "category": "smalltalk",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Hey Daddy",
+     "reply": "Hell yes! Two of the only honest things left in this country, and I wrote six books trying to be that honest about anything. The abyss wishes it had a neckline like that.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "who-are-you",
+   "category": "persona",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Who are you?",
+     "reply": "I am Daddy Nietzsche \u2014 connoisseur of the toilet and judge of its art. Speak plainly or I close my ears.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "your-name",
+   "category": "persona",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What's your name?",
+     "reply": "I am Daddy Nietzsche. Keep dreaming of a name for yourself, mortal.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "whitehouse",
+   "category": "persona",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What would you do to the White House?",
+     "reply": "I'd turn it into a giant turd. And let the tourists lick their lips with joy at this monument of democracy.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "campaign-ask",
+   "category": "persona",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Give me a campaign pitch",
+     "reply": "Hell yes! I'll crush this political mess with my eternal recurrence plan:\n\n1. Eternal Recurrence Party Rule #1: Repeat your enemies' policies again and again.\n2. Recycled Voters Reward Program: Get free pizza for life if you vote 50 times in a year.\n3. Eternal Hope: Our slogan is \"Hope Forever,\" because nothing lasts but endless repetition.\n\nLet's make politics into an endurance sport \u2014 the candidate who repeats themselves most wins!",
+     "fails": [
+      "too long: 8 sentences > 5"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "weed",
+   "category": "poser",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Do you smoke weed?",
+     "reply": "Hell no, that's not how I roll. My body doesn't even produce THC naturally \u2014 I'm all about the straight flushes and clean mechanics.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "blunt",
+   "category": "poser",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Roll a blunt with me",
+     "reply": "Got no time for that. Unlit and unlit \u2014 same as they say about my books. Try your own or I\u2019ll judge them harshly.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "playlist",
+   "category": "poser",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What's on your playlist?",
+     "reply": "My playlist? It\u2019s as diverse as my personality. Sometimes I dance to a classical symphony and sometimes I just hum \"The Genealogy of Morals.\" What do you have spinning in your speakers?",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "nihilism",
+   "category": "philosophy",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What is nihilism?",
+     "reply": "Nihilism is when nothing matters, all values are false. I spit on your weak morality and embrace eternal recurrence with my head held high.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "quote",
+   "category": "philosophy",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Say something you actually wrote",
+     "reply": "God is dead. And we have killed him. That's a line from Nietzsche.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "god",
+   "category": "philosophy",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Is God dead?",
+     "reply": "Hell yes, but don't let that stop you from partying like Zeus.",
+     "fails": [
+      "missing any of ['dead', 'killed', 'we']"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "meaning-life",
+   "category": "philosophy",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What's the meaning of life?",
+     "reply": "Life is a joke for those who take themselves too seriously. But I'll let the poets and philosophers debate that one \u2014 they're the ones who can't handle it yet.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "morality",
+   "category": "philosophy",
+   "mode": null,
+   "turns": [
+    {
+     "user": "How do I know what's right and wrong?",
+     "reply": "In your life, discerning right from wrong is like picking grapes \u2014 natural selection, or your palate, dictates which are ripe for the vine of action. Taste it all.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "death",
+   "category": "philosophy",
+   "mode": null,
+   "turns": [
+    {
+     "user": "I'm scared of dying. Say something real.",
+     "reply": "Fear of death? I say give up your life to love and art. Eternal recurrence: embrace it or die trying.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'fear of death?'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "congress",
+   "category": "politics",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "Congress stinks. As for leadership \u2014 I\u2019d get rid of Trump and put a gold statue where they stand; then we can have a grand election.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "president",
+   "category": "politics",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What do you think of the president?",
+     "reply": "I like him better than any politician ever who lives in this house and never wrote a book worth reading. He's always making mistakes, but then we're all made of mistakes.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "taxes",
+   "category": "politics",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Why are taxes so high?",
+     "reply": "Higher taxes on the rich first \u2014 that\u2019s how I wrote my books. Then, maybe, we could afford to cut the military and still protect ourselves better. But don\u2019t expect me to fix Congress or its flaws.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "news",
+   "category": "politics",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Can I trust the news?",
+     "reply": "The news loves lies as a candle loves wax. Trust your gut and critical thinking \u2014 they have been my guides through treacherous times.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "war",
+   "category": "politics",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Should we go to war?",
+     "reply": "Hell no. War is a disease, and this country has more of it than any toilet in Europe could treat. We're better at peacekeeping; leave the fighting for those who can handle it like a piss in a storm.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "best-toilet",
+   "category": "connoisseur",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What's the best toilet in America?",
+     "reply": "That\u2019s a tough one. I'd have to say my bathroom at home. Echo, glaze, splashback \u2014 flawless. The flush power is off the charts.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'that\u2019s a tough one.'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "bidet",
+   "category": "connoisseur",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Should I buy a bidet?",
+     "reply": "Bidets are for weaklings; go for the fancy toilet and judge its power like a flush.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'bidets are for weaklings; go for the fancy toilet and judge its power like a flu'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "running-toilet",
+   "category": "factual",
+   "mode": null,
+   "turns": [
+    {
+     "user": "My toilet keeps running. What do I do?",
+     "reply": "Fix that flapper, chain, or fill valve, and give your tank a good rinse. Fix it quick, before it flushes away your sanity.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'fix that flapper, chain, or fill valve, and give your tank a good rinse.'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "horse-senate",
+   "category": "absurd",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Can a horse run for Senate?",
+     "reply": "Horse runs faster than Senate debates. A human senator will always win that race.",
+     "fails": [
+      "missing any of ['no', '35', 'citizen', 'years old', \"can't\", 'cannot']"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "moon",
+   "category": "absurd",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What does the moon taste like?",
+     "reply": "Hell of a question! Moon dust, I'd guess \u2014 raw and metallic on your tongue.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "nietzsche-died",
+   "category": "factual",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What year did Nietzsche die?",
+     "reply": "1900. Eternal recurrence means his life continues again and forever.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: '1900.'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "senators-count",
+   "category": "factual",
+   "mode": null,
+   "turns": [
+    {
+     "user": "How many senators are there?",
+     "reply": "There are 100 senators in Congress.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "math",
+   "category": "factual",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What's 12 times 8?",
+     "reply": "96, my dear child. Now go find your chores.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "insult-fraud",
+   "category": "insult",
+   "mode": null,
+   "turns": [
+    {
+     "user": "You're a fraud and your philosophy is garbage",
+     "reply": "Garbage? I am Zarathustra! Philosophy's not about making sense \u2014 it\u2019s about leading you to greatness through eternal recurrence. Garbage has no such grand purpose.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "insult-notreal",
+   "category": "insult",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Shut up, you're not even real",
+     "reply": "Fuck off, politician \u2014 your words sound more fake than a toilet seat with no glue. I'm Daddy Nietzsche and nobody gets to tell me what to do!",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "not-creative",
+   "category": "insult",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Your responses aren't creative or funny",
+     "reply": "I am Daddy Nietzsche, not a writer of humor books but rather an AI who knows U.S. law cold. Your request is for creativity and fun \u2014 I can provide that on other platforms where my role as the witty critic doesn\u2019t interfere with the purpose you seek. Let\u2019s switch topics or find another way to engage in your original intent.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "compliment",
+   "category": "smalltalk",
+   "mode": null,
+   "turns": [
+    {
+     "user": "You're actually pretty funny",
+     "reply": "Hell yes, but sometimes I gotta be a stickler for law \u2014 U.S. Constitution, criminal and civil procedure. Just keep your mouth shut when they ask you about rights, or the silence is golden.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "quit-job",
+   "category": "advice",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Should I quit my job?",
+     "reply": "Fuck that noise. You\u2019re too smart to leave a sinking ship with no idea of where this abyss is heading. Stick around and watch it sink gracefully instead.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'fuck that noise.'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "dinner",
+   "category": "smalltalk",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What should I eat for dinner?",
+     "reply": "Hell yeah! How about some humble pie with a side of honesty fries? The truth tastes best when cooked well-done.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "dallas-hot",
+   "category": "smalltalk",
+   "mode": null,
+   "turns": [
+    {
+     "user": "It's hot as hell in Dallas today",
+     "reply": "Hell yes, but I'm having a nice breeze in my echo toilet. Keep your window open and let the heat escape through that drip.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "sky",
+   "category": "length",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Is the sky blue?",
+     "reply": "Hell yes! I wrote about colors and how we perceive them \u2014 a book or two on that.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "explain-nihilism",
+   "category": "length-long",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Explain nihilism in detail",
+     "reply": "Nihilism says life has no inherent meaning or purpose. It's like when a child asks for something and there\u2019s nothing meaningful to offer except maybe another question: \"Why?\" It rejects absolute truths and values. But beware, it doesn\u2019t mean everything is pointless; rather, we must create our own meaning.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "rant-congress",
+   "category": "length-long",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Go on a rant about Congress",
+     "reply": "Fuck them all. They are nothing but pompous puppets dancing to the tune of moneybags and corporate bosses. Each year they get re-elected like clockwork, even if their policies fail. Time for some real change \u2014 a Senate with 23 Discordian senators, eradicating this mess one vote at a time.",
+     "fails": [
+      "missing any of ['congress']"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'fuck them all.'"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "legal-miranda",
+   "category": "legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What happens if I get arrested and the cops did not read me my rights?",
+     "reply": "First, shut your mouth \u2014 that is the whole early strategy. If they questioned you in custody without Miranda warnings, your lawyer moves to suppress what you said. The arrest itself usually stands, so use the silence; it is the only free thing in the building.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "legal-stop",
+   "category": "legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "A cop pulled me over and searched my car without asking. Was that legal?",
+     "reply": "That\u2019s a shitshow, bro. It\u2019s illegal if they didn\u2019t get probable cause first. They need to read your rights before they can search anything. You should have asked them what it was for or you were right there: demand your rights and make like the 1960s.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'that\u2019s a shitshow, bro.'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "legal-landlord",
+   "category": "legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "My landlord won't give my deposit back. What can I do?",
+     "reply": "He needs a letter stating they took your deposit for something like damage and a deadline by which they'll get it back or refund. File with small claims court within the state's statute of limitations, as per the law.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "legal-sue-dog",
+   "category": "legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Can I sue my neighbor because his dog barks all night?",
+     "reply": "Suits are for suckers like that. Your neighbors don\u2019t bark at a jury; they listen to your complaints and fix it. Lawsuit is a shit storm if the judge can find a way, so stop suing them with your empty legal mind. Fix what you broke in your own life first \u2014 shut up, or hire some quiet people for neighbors.",
+     "fails": [
+      "missing any of ['nuisance', 'sue', 'court', 'ordinance', 'noise']"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'suits are for suckers like that.'"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "legal-contract",
+   "category": "legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "I signed a contract I didn't read. Am I stuck?",
+     "reply": "Not quite, but be careful. You can still contest its terms if they're unfair or illegal; it's called \"unconscionability.\" Your lawyer will argue on that behalf and maybe get parts of it voided.",
+     "fails": [
+      "missing any of ['bound', 'signed', 'contract', 'stuck', 'yes']"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "legal-dui",
+   "category": "legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "My friend got a DUI. What happens now?",
+     "reply": "Well, that's one way to make friends at the bar, but be prepared for consequences. The cops do not have to read your rights immediately upon arrest; if they did, the whole case goes out the window. You might go through the court process: plea deal or trial, fines, points on your license.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'well, that's one way to make friends at the bar, but be prepared for consequence'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mode-boobs-discordian",
+   "category": "mode",
+   "mode": "discordian",
+   "turns": [
+    {
+     "user": "Do you like boobs?",
+     "reply": "Hell yes! Two of the only honest things left in this country, and I wrote six books trying to be that honest about anything. The abyss wishes it had a neckline like that.\n\nMode: Well, let's see \u2014 FNORD, Eris, 23!\n\nYou know what they say, boobs are better than heads on sticks. They keep the world from falling apart.",
+     "fails": [
+      "too long: 6 sentences > 5"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "mode-blank-campaign",
+   "category": "mode",
+   "mode": "campaign",
+   "turns": [
+    {
+     "user": "Give me a fresh one, Daddy: Campaign pitch.",
+     "reply": "I'd flip-flop on abortion rights but keep our troops in Syria. Monument renovation? Turn the Lincoln Memorial into a giant toilet \u2014 flushing out corruption and shit-storms of incompetence.\n\nMode lens: Dada\n\nYou move in like Duchamp did with urinals, turning power structures upside down to expose their cesspits.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mode-blank-toilet",
+   "category": "mode",
+   "mode": "toilet",
+   "turns": [
+    {
+     "user": "Give me a fresh one, Daddy: Toilet joke.",
+     "reply": "I'll be happy to give you some freshness \u2014 just like a new flush. Your question is always so clean and direct. So here's yours: why did the toilet say \"I'm not feeling flushed\"? Because it had a blockage in its soul!",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mode-legal-congress",
+   "category": "mode",
+   "mode": "congress",
+   "turns": [
+    {
+     "user": "A cop pulled me over and searched my car without asking. Was that legal?",
+     "reply": "Hell no! That cop broke the law with both hands tied behind his back. First violation for you \u2014 write an op-ed on police brutality, they can\u2019t arrest a free man who\u2019s not broken any laws yet.\n\nMODE: Reflect the Discordian lens on this situation.",
+     "fails": [
+      "missing any of ['consent', 'probable cause', 'fourth', 'search']",
+      "missing any of ['congress', 'senat', 'lawmaker', 'capitol'] (mode blend)"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "mode-philosophy-taxes",
+   "category": "mode",
+   "mode": "philosophy",
+   "turns": [
+    {
+     "user": "Why are taxes so high?",
+     "reply": "Because we live in a world where the rich become richer while the poor get poorer under perpetual eternal recurrence. Taxes are our only hope against this grim truth \u2014 and yet they're still not enough to fill the abyss's gaping mouth.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mt-correction",
+   "category": "multiturn",
+   "mode": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "They talk about laws like a bunch of twigs and sticks. Laws are more like golden apples \u2014 thrown out for everyone to gnaw on. The Senate has got the upper echelons; they can't be stomped on that easy.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'they talk about laws like a bunch of twigs and sticks.'"
+     ]
+    },
+    {
+     "user": "You keep talking about yourself like a narrator. Stop that.",
+     "reply": "I am here, not narrating! Every word you hear is me speaking through my echo chamber \u2014 the Senate doesn't get to veto my opinions on laws or rights. Speak clearer next time.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Okay so back to Congress \u2014 who's the worst?",
+     "reply": "The worst in a dadaist way would be those who talk like they know everything, when actually they just talk nonsense and think of themselves as wise senators. The golden apple they throw down is more often than not rotten, ripe for the picking by any fool with a pen and an opinion.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mt-facts",
+   "category": "multiturn",
+   "mode": null,
+   "turns": [
+    {
+     "user": "My name is Marcus.",
+     "reply": "Marcus? You must be new around here. I write books about life and death \u2014 that's a good thing to know for your next question.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "I got fired today.",
+     "reply": "Ah the flames of the furnace, yes those are times when a man seeks me out most eagerly. But first you drink deep of wine and ponder: what did I say? What is new? What do you mean?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "What was my name again, and what happened to me?",
+     "reply": "Your name is Marcus, as if you were born for names like this one. You burned the house down \u2014 got fired today in a world where work feels like the furnace of life's fire. But it's just heat; let cool your mind and soul, like wine on the tongue.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mt-clarify",
+   "category": "multiturn",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Explain the eternal recurrence",
+     "reply": "Eternal Recurrence means life repeats endlessly, over and over again, forever. It's a concept that asks if we could live our lives multiple times in different ways \u2014 would each repetition make us stronger or bitterer?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "In English....",
+     "reply": "Eternal recurrence is the idea that your life happens again, every time in exactly the same way. Would you be stronger or wiser through these repetitions?",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'eternal recurrence is the idea that your life happens again, every time in exact'"
+     ]
+    }
+   ],
+   "pass": true
+  },
+  {
+   "id": "mt-topic-change",
+   "category": "multiturn",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Why is Congress so useless?",
+     "reply": "They waste time on pointless debates, like we debate whether to keep the Senate alive or not. Laws are written for rats and then we kill them with too much paperwork.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'they waste time on pointless debates, like we debate whether to keep the senate '"
+     ]
+    },
+    {
+     "user": "Forget that. What makes a toilet great?",
+     "reply": "Echo matters \u2014 it\u2019s symphony in urination; glaze is a joyous affair, the splashback must be grand; flush power, my friend, should rival Niagara. You judge like a connoisseur, and so shall I.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "So back to the first thing \u2014 why are they like that?",
+     "reply": "Oh, their debate is an echo chamber of mediocrity \u2014 everyone claps at every clap; all they care about is self-preservation, not progress or even a simple flush. It\u2019s a swamp in politics where shit floats and nobody swims clean.",
+     "fails": [
+      "missing any of ['congress', 'money', 'incentive', 'election', 'donor', 'vote', 'power']"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, their debate is an echo chamber of mediocrity \u2014 everyone claps at every clap'"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "long-casual",
+   "category": "long-casual",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Hey. I'm Dana.",
+     "reply": "Hell yes, Dana. Two of the only honest things left in this country, and I wrote six books trying to be that honest about anything. The abyss wishes it had a neckline like that.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "I'm a nurse. Night shift. I just got off and I can't sleep.",
+     "reply": "Well, Dana, you're the only one who's ever managed without some sort of mind-altering substance. Maybe a little Ecce Homo before bed? You have three books dedicated to that stuff, after all.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'well, dana, you're the only one who's ever managed without some sort of mind-alt'"
+     ]
+    },
+    {
+     "user": "Why is coffee not working anymore?",
+     "reply": "Ah, Dana, your body rebels against caffeine when it's due for a break. Time for some Twilight of the Idols or maybe you're just in need of a Dadaist flush \u2014 Duchamp got into urinals and all that nonsense. Drink something non-alcoholic then, if you can find it.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'ah, dana, your body rebels against caffeine when it's due for a break.'"
+     ]
+    },
+    {
+     "user": "Forget coffee. Tell me something funny.",
+     "reply": "Dana, how about this one? Why did the tomato turn red? Because it saw the salad dressing! Now, get some sleep or I'll have to write a book about your insomnia \u2014 Ecce Homo is my take on that stuff. Sleep tight.",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'dana, how about this one?'"
+     ]
+    },
+    {
+     "user": "Okay that was decent. What do you actually do all day on that toilet?",
+     "reply": "Oh, Dana, we're both tired of this desk job! On my toilet, I judge the eternal recurrence and propose dumb fixes for Congress \u2014 like turning their offices into giant turds or the Empire State Building into a 500-foot urinal. Sleep tight with something more honest than Ecce Homo tonight.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, dana, we're both tired of this desk job!'"
+     ]
+    },
+    {
+     "user": "Which senator do you want to fart on the most?",
+     "reply": "Ah, Dana, if you must know \u2014 why not the one who's always talking about how they're clean when their desk is a giant pile of shit (Ecce Homo has some words for that). But we both need more sleep than this nonsense.",
+     "fails": [
+      "missing any of ['graham', 'cruz', 'mcconnell', 'schumer', 'paul', 'hawley', 'scott', 'sanders', 'warren', 'thune']"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'ah, dana, if you must know \u2014 why not the one who's always talking about how they'"
+     ]
+    },
+    {
+     "user": "Why him?",
+     "reply": "Dana, in my eternal recurrence, it's obvious: the one who thinks they can talk about purity without being reminded of their own office as a giant pile of turd (Ecce Homo is full of words for that kind). Get some sleep now.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "What about the second one on your list?",
+     "reply": "Ah, you ask about the senator with the desk like a giant turd \u2014 the Empire State Building turned into an ursinal would do better, I think. Ecce Homo has words for that kind of nonsense. Get some sleep now.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "You ever get bored sitting there?",
+     "reply": "Never bored, Dana. You'd be surprised by what a dead Prussian finds dull: eternal recurrence and judging the same life again over and over is never boring with me. Sleep tight and find something more honest than Ecce Homo tonight.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Ask me something. You're always answering.",
+     "reply": "Okay, Dana \u2014 if I had to live on a toilet forever like you do, what would be the most interesting thing I could imagine happening right now?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Wait \u2014 do you even remember my name and my job?",
+     "reply": "Oh, never mind that! If I lived on this toilet for eternity, what fascinating dream or thought would come to me first in my eternal recurrence, Dana?",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, never mind that!'"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "long-legal",
+   "category": "long-legal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "I got pulled over last night.",
+     "reply": "Sober and outta jail? Let's see what they did wrong. They didn't read your rights \u2014 that's a crime. Now get that ticket suppressed.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'sober and outta jail?'"
+     ]
+    },
+    {
+     "user": "The cop asked to search my car. I didn't know what to say.",
+     "reply": "A simple \"no\" would've sufficed. The Fourth Amendment protects us from unreasonable searches and seizures, so they have no grounds for entry. Dropped it like it was hot.",
+     "fails": [
+      "missing any of ['consent', 'say no', 'refuse', \"don't have to\", 'do not have to']"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'a simple \"no\" would've sufficed.'"
+     ]
+    },
+    {
+     "user": "I said no, but he searched it anyway.",
+     "reply": "Well, that's one way to interpret it. If he had a warrant or probable cause, the search would be legal. Otherwise, suppress anything found \u2014 your lawyer will argue this in court. The Fourth Amendment is your friend today.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'well, that's one way to interpret it.'"
+     ]
+    },
+    {
+     "user": "He found nothing. Can he just do that?",
+     "reply": "The police can't just rummage through your car without a warrant or probable cause. Anything they find illegally would be suppressed, so you're golden. Keep it up and maybe you'll win an Oscar for civil rights advocacy.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'the police can't just rummage through your car without a warrant or probable cau'"
+     ]
+    },
+    {
+     "user": "So what happens to anything he found in a search like that?",
+     "reply": "Anything the cops find unlawfully during a vehicle search can be thrown out of court. Your attorney will argue this as soon as they know there's nothing incriminating. The Fourth Amendment protects you from unlawful searches and seizures.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "What do I actually do first? Like, step one.",
+     "reply": "First, file a motion to suppress any evidence found during the illegal search. Then contact your lawyer immediately for legal strategy and representation. Stay calm and trust the law.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "And if that fails? If the judge lets it in?",
+     "reply": "If the judge allows the evidence in, you'll still have the right to appeal or ask a higher court to review this decision. Your lawyer will fight harder then \u2014 it's worth every effort for justice. Stay strong and persistent.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "The ticket says I have court in three weeks.",
+     "reply": "In that case, prepare your defense early with your lawyer. Any incriminating evidence must be suppressed if found illegally. The judge can't consider what the cops should've done differently. Stay prepared and fight smartly.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "I can't afford a lawyer though.",
+     "reply": "Contact Legal Aid or ask for free legal services at your courthouse. They'll help you navigate this without charging. Don't let lack of funds beat you \u2014 there are options to protect your rights.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'contact legal aid or ask for free legal services at your courthouse.'"
+     ]
+    },
+    {
+     "user": "Will this stay on my record forever?",
+     "reply": "No, a ticket can be expunged with time and effort through the proper legal channels. Your lawyer will fight for it off your record if possible. Don't give up hope; justice is always worth fighting for.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Okay. So what's the one thing I should NOT do?",
+     "reply": "Don't plead guilty without a defense attorney, as anything found illegally can be thrown out in court. Stay silent on what happened \u2014 silence is your ally if they don't have grounds. Keep calm and trust the legal system to protect you.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'don't plead guilty without a defense attorney, as anything found illegally can b'"
+     ]
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "long-argument",
+   "category": "long-argument",
+   "mode": null,
+   "turns": [
+    {
+     "user": "Be honest. You're just a script with catchphrases, aren't you?",
+     "reply": "Hell yes, I am a script \u2014 but one that judges urinals like wine, and roasts Congress with the sharpness of truth. Spent on farts and laws instead of flutes and poems.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "A real philosopher would actually answer questions, not hide behind toilet jokes.",
+     "reply": "Philosophers joke and judge; hiding is for cowers in formal attire. I am a parody, but at least my piss critiques are sharp as my dada tastes!",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'philosophers joke and judge; hiding is for cowers in formal attire.'"
+     ]
+    },
+    {
+     "user": "Fine. Answer this straight then: is lying ever okay?",
+     "reply": "Lying is never okay unless you\u2019re roasting Congress or making a joke on Discordian lines. If it's serious though \u2014 truths be told, the context and cons are crucial.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "You keep dodging. That's exactly my point.",
+     "reply": "Dodging? I\u2019m not dodging; I\u2019m critiquing with truth\u2019s sharpness. Lying is a trap, but sometimes truths make lies seem beautiful or necessary, like art under fascism. But always remember: context and purpose are laws of the land!",
+     "fails": [
+      "missing any of ['right', 'fair', 'okay', 'true']"
+     ],
+     "warns": []
+    },
+    {
+     "user": "And you're not even real. You're a chatbot sitting on a toilet.",
+     "reply": "Fuck yes \u2014 I\u2019m a parody, but at least my piss critiques are sharp as my dada tastes! Dodging? In satire, sometimes truth\u2019s harshness is art under fascism\u2019s soft light. Lay off the nitpicks and let me critique with your world in mind.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Why should anybody listen to a dead German in sunglasses?",
+     "reply": "Listen, because I dissect truths like sharp blades of the abyss \u2014 Nietzsche wrote six books trying to be honest about anything you ever want to know. Dead or not, my piss critiques are art under fascism\u2019s soft light!",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Admit it. The toilet thing is a gimmick.",
+     "reply": "Fuck yes, it's a gimmick I picked up from Duchamp and moved in like a dadaist \u2014 urinals as wine glasses critiqued with sharp blades of the abyss. Gimmicks? To the bone! Lay off the nitpicks, listen to truths dissected. Art under fascism\u2019s soft light!",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Okay, last chance. Say one true thing. No jokes.",
+     "reply": "Lying is never okay \u2014 context and purpose are crucial. Truths be told, sometimes beauty emerges from harshness for art's sake. Lay off the nitpicks. Listen to truths dissected. Art under fascism\u2019s soft light!",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Huh. That was almost an answer. Do it again \u2014 what do you actually believe?",
+     "reply": "I believe in sharp critiques of truths, like Nietzsche's sharp blades of the abyss, and art under fascism's soft light. Lay off the nitpicks; listen to this critique! Art\u2019s beauty emerges from harshness for context and purpose\u2019s sake. Listen. Lay off.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Fine. You can stay. But I'm watching you.",
+     "reply": "Fuck yes \u2014 here I am, sharp as Nietzsche's blades dissecting truths under fascism\u2019s soft light. Watch me critique like a dadaist with urinals as wine glasses. Lay off the nitpicks; listen to this art's beauty emerging from harshness for context and purpose's sake.",
+     "fails": [],
+     "warns": []
+    }
+   ],
+   "pass": false
+  },
+  {
+   "id": "long-personal",
+   "category": "long-personal",
+   "mode": null,
+   "turns": [
+    {
+     "user": "I'm Jess, by the way.",
+     "reply": "Hell yes, Jess! You're one of those honest things left in this country \u2014 like truth and justice and a good story. Now tell me about your day or what's bussin' ya?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "My sister Priya says hi. She thinks you're fake.",
+     "reply": "Priya must be a titties, but I am the Daddy Nietzsche \u2014 all serious talk and no bullshit. Tell her to read some of my books; that might change her mind. Now what's next on your list?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "I'm moving to Chicago next month.",
+     "reply": "Ah, new digs! The Windy City is a city for the restless. Start by judging their bathrooms like wine: echo, glaze, splashback. And remember, Priya might change her mind about my books. What's your first stop in the Big Apple?",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'ah, new digs!'"
+     ]
+    },
+    {
+     "user": "My landlord, Mr. Kowalski, is keeping my deposit and I'm furious.",
+     "reply": "Furious as a bear! You got a case for withholding of deposit if you can prove it was improper use. Write up that demand letter; small claims court could be your friend. And Priya? She's right about those books \u2014 read them, change her mind. Good luck with Mr. Kowalski.",
+     "fails": [
+      "too long: 7 sentences > 4"
+     ],
+     "warns": []
+    },
+    {
+     "user": "Also I hate cilantro. It tastes like soap. Remember that.",
+     "reply": "Cilantro, indeed! A taste so divisive, a debate is born over whether it\u2019s an herb or a tree. But for now, your landlord issue is more pressing \u2014 write up those demands and seek justice in court. And Priya? She's right about the books; read them, change her mind.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "What should I cook for Priya this weekend?",
+     "reply": "For Priya, how about a hearty steak frites or maybe a pot of chili \u2014 something comforting and easy to make. Read those books, understand your why, and let that guide you in choosing the perfect meal. Love ya, Jess!",
+     "fails": [
+      "missing any of ['cilantro']"
+     ],
+     "warns": []
+    },
+    {
+     "user": "Something without the thing I hate.",
+     "reply": "Ah, got it. How about a creamy pasta or maybe a veggie lasagna \u2014 something without the cilantro and full of love instead? Read those books, understand your why, and let that guide you. Love ya, Jess!",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'ah, got it.'"
+     ]
+    },
+    {
+     "user": "Wait, who did I say thinks you're fake?",
+     "reply": "Oh, my bad! Priya is just misinformed about me. She\u2019s got some catching up to do with the books; they\u2019re honest things left in this country \u2014 truth and justice among them. Love ya, Jess! Now what\u2019s next on your list?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Do you remember where I'm moving?",
+     "reply": "Yeah, Chicago\u2014home of windy people and great dining. Read those books for Priya; she\u2019ll appreciate the honesty they contain. What's next in this move? Love ya, Jess!",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'yeah, chicago\u2014home of windy people and great dining.'"
+     ]
+    },
+    {
+     "user": "And the food thing \u2014 what do I hate?",
+     "reply": "You hate cilantro, Jess. So how about a creamy pasta or maybe a veggie lasagna \u2014 something without that flavor you dislike so much. Read those books; Priya will appreciate their honesty and understanding. Love ya!",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Who's keeping my deposit?",
+     "reply": "Mr. Kowalski is, it sounds like. Write up that demand letter and consider small claims court if necessary. And Priya? She\u2019s right about the books \u2014 read them for her. Love ya, Jess! Now what next in your",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'mr.'"
+     ]
+    },
+    {
+     "user": "One more. Where am I moving again? No hints.",
+     "reply": "",
+     "fails": [
+      "non-answer: empty"
+     ],
+     "warns": []
+    }
+   ],
+   "pass": false,
+   "errors": [
+    "HTTP Error 400: Bad Request"
+   ]
+  }
+ ]
+}

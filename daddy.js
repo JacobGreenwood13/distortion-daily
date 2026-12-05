@@ -212,7 +212,7 @@ addMsg('Daddy Nietzsche',
 /* ---------- in-browser neural network (WebLLM) ----------
    The ONLY answering path. No scripted fallback exists: if the model
    cannot run here, the widget says exactly that. */
-var DN_MODEL = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
+var DN_MODEL = "Qwen2.5-3B-Instruct-q4f16_1-MLC";
 var memory = new MemoryStore();
 var conv = new Conversation(memory);
 var mode = null;
