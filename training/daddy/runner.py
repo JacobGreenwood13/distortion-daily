@@ -127,6 +127,12 @@ def compute_gates(result, rep_report, prof_report):
     hard_fails = any(
         f.startswith(("non-answer", "third-person"))
         for c in result.cases for t in c.turns for f in t.fails)
+    voice_fails = any(
+        f.startswith("generic assistant voice")
+        for c in result.cases for t in c.turns for f in t.fails)
+    punch_fails = any(
+        f.startswith("pulled punch")
+        for c in result.cases for t in c.turns for f in t.fails)
     within = {}
     for norm, wheres in rep_report["duplicate_sentences"].items():
         case_ids = [w.split("#")[0] for w in wheres]
@@ -134,6 +140,8 @@ def compute_gates(result, rep_report, prof_report):
             within[norm] = wheres
     return {
         "non_answer_or_third_person_free": not hard_fails,
+        "assistant_voice_free": not voice_fails,
+        "no_pulled_punches": not punch_fails,
         "zero_duplicate_sentences": not rep_report["duplicate_sentences"],
         "zero_duplicate_openers": not rep_report["duplicate_openers"],
         "zero_within_conversation_repeats": not within,

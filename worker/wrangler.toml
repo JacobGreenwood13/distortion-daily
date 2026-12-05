@@ -1,0 +1,10 @@
+# Daddy Nietzsche Worker — deploy with: npx wrangler deploy
+# Jacob's part ends at handing over an API token (Edit Cloudflare
+# Workers template). Everything else runs from this folder.
+name = "daddy-nietzsche"
+main = "daddy-worker.js"
+compatibility_date = "2025-12-01"
+account_id = "2ccea5d2781957e05c57952a2b909ea4"
+
+[ai]
+binding = "AI"

@@ -279,6 +279,59 @@ RepetitionGuard.prototype.strip = function(reply, priorReplies){
   return kept.join(" ").trim();
 };
 
+/* ---------- SentenceGate (streaming adapter of the guard) ----------
+   Tokens render as they generate WITHOUT breaking the guard's
+   guarantee: generated text is released to the screen one COMPLETE
+   sentence at a time, and only after that sentence passes the same
+   duplicate checks the RepetitionGuard runs on whole replies
+   (against every earlier reply + everything already released). A
+   sentence that fails is dropped and marks the stream dirty; the
+   caller then falls back to whole-reply guarded generation. No
+   unchecked sentence is ever displayed. */
+function SentenceGate(priorReplies){
+  this.guard = new RepetitionGuard();
+  this.prior = (priorReplies || []).slice();
+  this.buffer = "";
+  this.released = [];
+  this.dirty = false;
+}
+SentenceGate.prototype._check = function(sentence){
+  var scope = this.prior.concat(this.released);
+  return this.guard.duplicates(sentence, scope).length === 0;
+};
+SentenceGate.prototype._drain = function(flush){
+  var out = [];
+  var re = /[^.!?…]+[.!?…]+["')\]]*\s+/g;
+  var m, last = 0;
+  var text = this.buffer;
+  var complete = [];
+  while ((m = re.exec(text)) !== null){
+    complete.push(m[0]);
+    last = re.lastIndex;
+  }
+  if (flush && text.slice(last).trim()){
+    complete.push(text.slice(last));
+    last = text.length;
+  }
+  if (!complete.length) return out;
+  this.buffer = text.slice(last);
+  for (var i = 0; i < complete.length; i++){
+    var s = complete[i].trim();
+    if (!s) continue;
+    if (this._check(s)){ this.released.push(s); out.push(s); }
+    else this.dirty = true;
+  }
+  return out;
+};
+SentenceGate.prototype.push = function(chunk){
+  this.buffer += chunk;
+  return this._drain(false);
+};
+SentenceGate.prototype.finish = function(){
+  this._drain(true);
+  return { text: this.released.join(" "), dirty: this.dirty };
+};
+
 /* ---------- conversation (history window + rolling summary) ---------- */
 var WINDOW = 24;
 function Conversation(memory){
@@ -330,26 +383,104 @@ Conversation.prototype.priorReplies = function(){
    load" state. */
 var ENGINE_TIERS = [
   { kind: "webllm", model: "Qwen2.5-7B-Instruct-q4f16_1-MLC",
-    approx: "~4.7 GB, WebGPU, strong devices", timeoutMs: 600000 },
+    approx: "~4.7 GB, WebGPU, strong devices", timeoutMs: 600000,
+    maxTokens: 88, maxTokensLong: 330 },
   { kind: "webllm", model: "Qwen2.5-3B-Instruct-q4f16_1-MLC",
-    approx: "~1.75 GB, WebGPU", timeoutMs: 420000 },
+    approx: "~1.75 GB, WebGPU", timeoutMs: 420000,
+    maxTokens: 130, maxTokensLong: 500 },
   { kind: "webllm", model: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
-    approx: "~0.9 GB, WebGPU", timeoutMs: 300000 },
-  { kind: "onnx", model: "onnx-community/Qwen2.5-1.5B-Instruct",
-    dtype: "q4", approx: "~1.0 GB, WASM/CPU", timeoutMs: 420000 },
-  { kind: "onnx", model: "onnx-community/Qwen2.5-0.5B-Instruct",
-    dtype: "q4", approx: "~0.35 GB, WASM/CPU", timeoutMs: 300000 }
+    approx: "~0.9 GB, WebGPU — the default graphics brain", timeoutMs: 300000,
+    maxTokens: 200, maxTokensLong: 700 }
 ];
 function tierStatusText(idx, pct){
   var p = (pct != null && pct > 0) ? " — " + pct + "%" : "";
   var base = [
     "Waking the big brain" + p + " (one-time download; it stays on this device).",
-    "That brain was too heavy for this device — stepping down a size, same mouth" + p + ".",
-    "Lighter brain, same mouth" + p + ".",
-    "No graphics brain in this browser — switching to the slow-cooked brain" + p + ".",
-    "Down to the pocket brain — small, stubborn, still me" + p + "."
+    "Stepping up a brain size, same mouth" + p + ".",
+    "Waking the graphics brain" + p + " (one-time download; it stays on this device)."
   ];
-  return base[idx] || base[0];
+  return base[idx] || base[2];
+}
+/* Load order (speed rule): the 1.5B graphics brain answers FIRST —
+   it is the default GPU brain on every device that has a GPU path.
+   The 3B/7B are step-UPS only, attempted in the background only
+   where pre-flight gating proves headroom. Failure step-down and
+   crash recovery walk the same lists. Indices into ENGINE_TIERS. */
+var CONTACT_ORDER = [2];
+var UPGRADE_ORDER = [0, 1];
+
+/* ---------- pre-flight gating (crash PREVENTION) ----------
+   A tier is attempted only where the device has proven headroom for
+   it. A WebGPU load that OOMs kills the whole tab before any
+   watchdog or fallback can run (observed on Jacob's phone, 2026-12-05:
+   the 3B load "Aw, Snap!"-killed Chrome), so gating happens BEFORE
+   the attempt, from navigator.deviceMemory / hardwareConcurrency /
+   UA class. The cascade steps down on load ERRORS; it never relies
+   on surviving a crash. Thresholds (weights + runtime headroom):
+   7B (~4.7 GB) needs deviceMemory >= 8 or a proven desktop;
+   3B (~1.75 GB) needs deviceMemory >= 6 or a proven desktop — never
+   a blind attempt on a phone; 1.5B tiers need >= 2; 0.5B always. */
+var WEBLLM_ESM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm';
+function deviceEnv(nav){
+  nav = nav || (typeof navigator !== 'undefined' ? navigator : {});
+  return {
+    gpu: !!nav.gpu,
+    mem: (typeof nav.deviceMemory === 'number') ? nav.deviceMemory : null,
+    cores: nav.hardwareConcurrency || null,
+    mobile: /Android|iPhone|iPad|Mobile/i.test(nav.userAgent || '')
+  };
+}
+function tierAllowed(idx, env){
+  env = env || deviceEnv();
+  var tier = ENGINE_TIERS[idx];
+  if (!tier) return false;
+  if (tier.kind === 'webllm' && !env.gpu) return false;
+  if (idx === 0){
+    if (env.mem != null) return env.mem >= 8;
+    return !env.mobile && (env.cores == null || env.cores >= 8);
+  }
+  if (idx === 1){
+    if (env.mem != null) return env.mem >= 6;
+    return !env.mobile && (env.cores == null || env.cores >= 8);
+  }
+  if (idx === 2) return env.mem == null || env.mem >= 2;
+  return true;
+}
+/* Tiers whose engine died mid-answer this session: never retried. */
+var deadTiers = {};
+
+/* ---------- WebGPU detection audit ----------
+   The old check was `!!navigator.gpu` — presence of an object, never
+   an adapter probe — and the shell reported its conclusion as a fact
+   about the visitor's device. That was our bug, in code and in
+   wording. The real probe asks the platform for an adapter, trying
+   high-performance, default, and low-power preferences in turn.
+   'absent' = no GPU interface in this browsing context at all;
+   'unavailable' = interface present, no adapter granted. Neither
+   word is a claim about the visitor's hardware: in-app browsers and
+   WebViews expose different surfaces than the same phone's Chrome.
+   Workers have their own GPU view, so a failed page-context probe
+   still earns one worker-context load attempt before the shell
+   concludes anything (see ensureEngine). */
+var gpuProbeCache = null;
+function probeWebGPU(nav){
+  var injected = nav != null;
+  if (!injected && gpuProbeCache) return gpuProbeCache;
+  nav = nav || (typeof navigator !== 'undefined' ? navigator : {});
+  var p = (async function(){
+    if (!nav.gpu || typeof nav.gpu.requestAdapter !== 'function') return 'absent';
+    var prefs = [{ powerPreference: 'high-performance' }, {},
+                 { powerPreference: 'low-power' }];
+    for (var i = 0; i < prefs.length; i++){
+      try {
+        var adapter = await nav.gpu.requestAdapter(prefs[i]);
+        if (adapter) return 'ok';
+      } catch (e) { /* try the next preference */ }
+    }
+    return 'unavailable';
+  })();
+  if (!injected) gpuProbeCache = p;
+  return p;
 }
 
 /* ---------- unit-test export (node); inert in the browser ---------- */
@@ -359,11 +490,18 @@ if (typeof module !== "undefined" && module.exports){
     hasProfanity: hasProfanity, MemoryStore: MemoryStore,
     PersonalityProfile: PersonalityProfile,
     RepetitionGuard: RepetitionGuard, Conversation: Conversation,
-    ENGINE_TIERS: ENGINE_TIERS, tierStatusText: tierStatusText
+    SentenceGate: SentenceGate,
+    ENGINE_TIERS: ENGINE_TIERS, tierStatusText: tierStatusText,
+    CONTACT_ORDER: CONTACT_ORDER, UPGRADE_ORDER: UPGRADE_ORDER,
+    deviceEnv: deviceEnv, tierAllowed: tierAllowed,
+    probeWebGPU: probeWebGPU
   };
 }
 if (typeof document === "undefined") return;
 
+/* Page safety: the whole widget init runs inside initWidget() under
+   a try/catch — a widget failure leaves the host page untouched. */
+function initWidget(){
 /* ---------- UI ----------
    Presentation: founding-era paper. Typography (Jacob's correction):
    Colonial cursive throughout — "Meddon" (copperplate with real
@@ -480,23 +618,20 @@ addMsg('Daddy Nietzsche',
    completes it instantly; the reveal is display-only — the full
    text is already in the conversation, and the form never blocks. */
 var activeReveal = null;
-function revealReply(p, fullText){
+function startReveal(p){
   if (activeReveal) activeReveal.finish();
   var reduced = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !fullText){ p.textContent = fullText; return; }
-  var len = fullText.length;
-  var totalMs = Math.min(6500, 1100 + len * 16);
-  var tickMs = 34;
-  var perTick = Math.max(1, Math.round(len / (totalMs / tickMs)));
-  var wordEnds = [];
-  for (var i = 1; i < len; i++)
-    if (/\s/.test(fullText[i]) && /\S/.test(fullText[i - 1])) wordEnds.push(i);
-  var shown = 0, nextDipAt = 3, done = false, timer = null;
+  var target = "", shown = 0, nextDipAt = 3, done = false, timer = null;
   var caret = document.createElement('span');
-  p.textContent = '';
-  p.appendChild(caret);
-  quillEl.classList.add('show', 'writing');
+  if (!reduced){
+    p.textContent = '';
+    p.appendChild(caret);
+    quillEl.classList.add('show', 'writing');
+    timer = setInterval(step, 34);
+  }
+  var ctl = { setTarget: setTarget, finish: finish };
+  activeReveal = ctl;
   function placeQuill(){
     var pr = panel.getBoundingClientRect();
     var cr = caret.getBoundingClientRect();
@@ -510,18 +645,10 @@ function revealReply(p, fullText){
     quillEl.style.top = (jr.top - pr.top - 4) + 'px';
     if (fade) setTimeout(function(){ quillEl.classList.remove('show'); }, 420);
   }
-  function finish(){
-    if (done) return;
-    done = true;
-    if (timer) clearInterval(timer);
-    p.textContent = fullText;
-    quillEl.classList.remove('writing');
-    parkQuill(true);
-    if (activeReveal && activeReveal.finish === finish) activeReveal = null;
-  }
   function wordsDone(){
-    var c = 0;
-    while (c < wordEnds.length && wordEnds[c] < shown) c++;
+    var c = 0, i;
+    for (i = 1; i < shown; i++)
+      if (/\s/.test(target[i]) && /\S/.test(target[i - 1])) c++;
     return c;
   }
   function dip(resume){
@@ -542,25 +669,53 @@ function revealReply(p, fullText){
   }
   function step(){
     if (done) return;
-    shown = Math.min(len, shown + perTick);
-    p.textContent = fullText.slice(0, shown);
+    if (shown >= target.length) return;
+    /* chase speed: stately for a short reply, hurrying when the
+       stream is far ahead — perceived speed without a blur */
+    var behind = target.length - shown;
+    var perTick = Math.max(1, Math.min(14, Math.ceil(behind / 14)));
+    shown = Math.min(target.length, shown + perTick);
+    p.textContent = target.slice(0, shown);
     p.appendChild(caret);
     log.scrollTop = log.scrollHeight;
     placeQuill();
-    if (shown >= len){ finish(); return; }
-    if (wordsDone() >= nextDipAt){
+    if (wordsDone() >= nextDipAt && shown < target.length){
       nextDipAt += 3;
       clearInterval(timer);
       dip(function(){
         if (done) return;
         placeQuill();
-        timer = setInterval(step, tickMs);
+        timer = setInterval(step, 34);
       });
     }
   }
-  timer = setInterval(step, tickMs);
-  activeReveal = { finish: finish };
-  p.parentNode.addEventListener('click', function(){ finish(); });
+  function setTarget(text){
+    target = text || "";
+    if (reduced){ p.textContent = target; shown = target.length; }
+  }
+  function finish(finalText){
+    if (done) return;
+    done = true;
+    if (timer) clearInterval(timer);
+    p.textContent = (finalText != null ? finalText : target);
+    quillEl.classList.remove('writing');
+    parkQuill(true);
+    if (activeReveal === ctl) activeReveal = null;
+  }
+  p.parentNode.addEventListener('click', function(){
+    if (!done) finish();
+  });
+  return ctl;
+}
+function revealReply(p, fullText){
+  var ctl = startReveal(p);
+  ctl.setTarget(fullText);
+  /* non-streamed completion: let the chase run briefly, then settle */
+  var iv = setInterval(function(){
+    if (!fullText || p.textContent === fullText){ clearInterval(iv); ctl.finish(fullText); }
+  }, 120);
+  setTimeout(function(){ clearInterval(iv); ctl.finish(fullText); },
+             Math.min(6500, 1100 + (fullText ? fullText.length : 0) * 16));
 }
 
 /* ---------- in-browser neural network — the cascade ----------
@@ -603,7 +758,7 @@ function loadLib(cb){
   if (window.DaddyLLM) return cb(true);
   var s = document.createElement('script');
   s.type = "module";
-  s.textContent = "import { CreateMLCEngine } from 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm'; window.DaddyLLM = { CreateMLCEngine: CreateMLCEngine };";
+  s.textContent = "import { CreateMLCEngine, CreateWebWorkerMLCEngine } from '" + WEBLLM_ESM + "'; window.DaddyLLM = { CreateMLCEngine: CreateMLCEngine, CreateWebWorkerMLCEngine: CreateWebWorkerMLCEngine };";
   document.head.appendChild(s);
   var tries = 0;
   var iv = setInterval(function(){
@@ -627,64 +782,144 @@ function setStatus(text){
   log.scrollTop = log.scrollHeight;
 }
 
-function loadTransformersLib(){
-  if (window.DaddyTF) return Promise.resolve(window.DaddyTF);
-  return import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/dist/transformers.min.js')
-    .then(function(m){
-      m.env.allowLocalModels = false;
-      window.DaddyTF = m;
-      return m;
-    });
-}
-
-/* Wrap a Transformers.js text-generation pipeline in the same
-   chat.completions shape WebLLM exposes, so generateOnce, the guard,
-   and the queue never know which tier is talking. Stop strings are
-   honored by truncation (ONNX generation has no stop list). */
-function makeOnnxEngine(pipe){
-  return { chat: { completions: { create: function(opts){
-    var prompt = pipe.tokenizer.apply_chat_template(opts.messages, {
-      tokenize: false, add_generation_prompt: true });
-    return pipe(prompt, {
-      max_new_tokens: opts.max_tokens || 220,
-      do_sample: true,
-      temperature: opts.temperature,
-      top_p: opts.top_p,
-      repetition_penalty: opts.repetition_penalty,
-      return_full_text: false
-    }).then(function(out){
-      var txt = (out && out[0] && out[0].generated_text) || "";
-      (opts.stop || []).forEach(function(s){
-        var i = txt.indexOf(s);
-        if (i >= 0) txt = txt.slice(0, i);
+/* ---------- worker-isolated engines ----------
+   The model runs in a Web Worker wherever the platform allows it:
+   a model crash takes the worker, never the page or the chat. Each
+   engine object carries __kill() so the watchdog can execute a dead
+   engine and the cascade can step down. If a worker cannot be
+   created at all, the loader falls back to the main-thread engine —
+   function first, isolation preferred. */
+function loadWebllmEngine(tier, progressCb){
+  return new Promise(function(resolve, reject){
+    loadLib(function(ok){
+      if (!ok) return reject(new Error("webllm lib failed"));
+      var opts = { initProgressCallback: function(p){
+        progressCb(Math.round((p.progress || 0) * 100));
+      } };
+      tryWorkerEngine(tier, opts).then(resolve, function(){
+        window.DaddyLLM.CreateMLCEngine(tier.model, opts)
+          .then(function(engine){
+            engine.__kill = function(){
+              try { if (engine.unload) engine.unload(); } catch (e) {}
+            };
+            resolve(engine);
+          }).catch(reject);
       });
-      return { choices: [{ message: { content: txt } }] };
     });
-  } } } };
+  });
+}
+function tryWorkerEngine(tier, opts){
+  return new Promise(function(resolve, reject){
+    var src = 'import * as webllm from "' + WEBLLM_ESM + '";' +
+      'var handler = new webllm.WebWorkerMLCEngineHandler();' +
+      'self.onmessage = function(msg){ handler.onmessage(msg); };';
+    var url, worker;
+    try {
+      url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      worker = new Worker(url, { type: 'module' });
+    } catch (e) { return reject(e); }
+    window.DaddyLLM.CreateWebWorkerMLCEngine(worker, tier.model, opts)
+      .then(function(engine){
+        engine.__kill = function(){ try { worker.terminate(); } catch (e) {} };
+        resolve(engine);
+      }, function(err){
+        try { worker.terminate(); } catch (e) {}
+        reject(err);
+      });
+  });
 }
 
 function loadTierEngine(tier, progressCb){
-  if (tier.kind === "webllm"){
-    return new Promise(function(resolve, reject){
-      loadLib(function(ok){
-        if (!ok) return reject(new Error("webllm lib failed"));
-        window.DaddyLLM.CreateMLCEngine(tier.model, {
-          initProgressCallback: function(p){
-            progressCb(Math.round((p.progress || 0) * 100));
-          }
-        }).then(resolve).catch(reject);
-      });
+  /* WebGPU only. The WASM/CPU tiers were removed on Jacob's verdict
+     (2026-12-05): too slow to load, too slow to answer. A browser
+     with no GPU path gets the single status line, not a slow brain. */
+  return loadWebllmEngine(tier, progressCb);
+}
+
+/* ---------- hosted engine (Cloudflare Worker, when wired) ----------
+   When DN_WORKER_URL is set (after the wrangler deploy), the hosted
+   brain answers FIRST — it is fast on every device, including phones
+   with no GPU path. The Worker carries the brain prompt itself; the
+   shell sends only conversation turns + mode/profile/memory/summary,
+   and the RepetitionGuard still vets every reply. If the hosted
+   brain dies or stalls, the watchdog kills it and the local GPU
+   cascade takes over (deadTiers[-1] keeps the shell from retrying
+   it this session). Empty URL = hosted tier disabled. */
+var DN_WORKER_URL = "";
+function makeHostedEngine(){
+  var ctrl = null;
+  function payload(opts, stream){
+    var turns = opts.messages.filter(function(m){ return m.role !== "system"; });
+    return JSON.stringify({
+      messages: turns,
+      mode: mode || null,
+      profile: conv.profile.promptBlock(),
+      memory: conv.memory.promptBlock(),
+      summary: conv.summary || "",
+      temperature: opts.temperature, top_p: opts.top_p,
+      repetition_penalty: opts.repetition_penalty,
+      max_tokens: opts.max_tokens, stream: !!stream
     });
   }
-  return loadTransformersLib().then(function(tf){
-    return tf.pipeline('text-generation', tier.model, {
-      dtype: tier.dtype, device: 'wasm',
-      progress_callback: function(p){
-        if (p && p.status === 'progress' && p.progress != null)
-          progressCb(Math.round(p.progress));
-      }
+  function truncStops(txt, opts){
+    (opts.stop || []).forEach(function(s){
+      var i = txt.indexOf(s);
+      if (i >= 0) txt = txt.slice(0, i);
     });
-  }).then(function(pipe){ return makeOnnxEngine(pipe); });
+    return txt;
+  }
+  return {
+    __tier: -1,
+    __kill: function(){ if (ctrl) try { ctrl.abort(); } catch (e) {} },
+    chat: { completions: { create: function(opts){
+      ctrl = new AbortController();
+      return fetch(DN_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload(opts, false), signal: ctrl.signal
+      }).then(function(r){
+        if (!r.ok) throw new Error("hosted " + r.status);
+        return r.json();
+      }).then(function(j){
+        var txt = (j.choices && j.choices[0] && j.choices[0].message &&
+                   j.choices[0].message.content) || "";
+        return { choices: [{ message: { content: truncStops(txt, opts) } }] };
+      });
+    } } },
+    __streamCreate: function(opts, onChunk){
+      ctrl = new AbortController();
+      return fetch(DN_WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload(opts, true), signal: ctrl.signal
+      }).then(function(r){
+        if (!r.ok || !r.body) throw new Error("hosted stream " + r.status);
+        var reader = r.body.getReader();
+        var decoder = new TextDecoder();
+        var buf = "";
+        function pump(){
+          return reader.read().then(function(res){
+            if (res.done) return;
+            buf += decoder.decode(res.value, { stream: true });
+            var lines = buf.split("\n");
+            buf = lines.pop();
+            lines.forEach(function(line){
+              line = line.trim();
+              if (line.indexOf("data:") !== 0) return;
+              var data = line.slice(5).trim();
+              if (data === "[DONE]") return;
+              try {
+                var j = JSON.parse(data);
+                if (j.response) onChunk(j.response);
+              } catch (e) {}
+            });
+            return pump();
+          });
+        }
+        return pump();
+      });
+    }
+  };
 }
 
 function ensureEngine(){
@@ -696,43 +931,114 @@ function ensureEngine(){
       setStatus("The brain scroll itself did not load — check the connection; I keep reaching for it.");
       return;
     }
-    tryTier(0, 0);
+    if (DN_WORKER_URL && !deadTiers[-1]){
+      /* Hosted brain first: fast on every device. Local GPU cascade
+         remains as recovery if it ever dies mid-answer. */
+      llmEngine = makeHostedEngine();
+      llmState = "ready";
+      setStatus(null);
+      drainQueue();
+      return;
+    }
+    probeWebGPU().then(function(probe){
+      if (probe === 'ok'){
+        /* CONTACT track: the 1.5B graphics brain. */
+        runTierList(CONTACT_ORDER, 0, 0, true, onContact, onNoContact);
+      } else {
+        /* The page context granted no adapter. Conclusion NOT drawn:
+           a worker has its own GPU view, so the 1.5B gets one
+           worker-context attempt before the shell says anything
+           final. Queued questions stay queued either way. */
+        setStatus(tierStatusText(2, 0));
+        loadTierEngine(ENGINE_TIERS[2], function(pct){
+          setStatus(tierStatusText(2, pct));
+        }).then(function(engine){
+          try { engine.__tier = 2; } catch (e) {}
+          onContact(engine);
+        }).catch(onNoContact);
+      }
+    });
   });
-}
-
-function tryTier(idx, attemptNo){
-  if (idx >= ENGINE_TIERS.length){
-    llmState = "failed";
-    setStatus("Every door fought back — this device or connection is stubborn. Send that again and I run the whole staircase once more.");
-    return;
-  }
-  var tier = ENGINE_TIERS[idx];
-  if (tier.kind === "webllm" && !navigator.gpu){ tryTier(idx + 1, 0); return; }
-  setStatus(tierStatusText(idx, 0));
-  var settled = false;
-  var timer = setTimeout(function(){
-    if (!settled){ settled = true; stepDown(idx, attemptNo); }
-  }, tier.timeoutMs);
-  loadTierEngine(tier, function(pct){
-    if (!settled) setStatus(tierStatusText(idx, pct));
-  }).then(function(engine){
-    if (settled) return;
-    settled = true; clearTimeout(timer);
+  function onContact(engine){
     llmEngine = engine; llmState = "ready";
     setStatus(null);
     drainQueue();
-  }).catch(function(){
-    if (settled) return;
-    settled = true; clearTimeout(timer);
-    stepDown(idx, attemptNo);
+    startUpgrade();
+  }
+  function onNoContact(){
+    llmState = "failed";
+    setStatus("Still reaching for a brain I can run on this page — nothing has loaded yet, and your words stay queued, not lost.");
+  }
+}
+
+/* UPGRADE track (memory discipline): heavier GPU brains load in the
+   background ONLY where gating proves headroom. Constrained devices
+   (deviceMemory <= 2) never hold two brains and never upgrade;
+   mid devices (<= 4) unload the current brain before the heavier
+   load starts and reload the contact brain if the upgrade fails;
+   roomy devices load first, swap, then unload the old brain. */
+function startUpgrade(){
+  var env = deviceEnv();
+  if (env.mem != null && env.mem <= 2) return;
+  var order = UPGRADE_ORDER.filter(function(i){ return tierAllowed(i, env); });
+  if (!order.length) return;
+  var constrained = env.mem != null && env.mem <= 4;
+  var oldEngine = llmEngine;
+  if (constrained && oldEngine){
+    try { if (oldEngine.__kill) oldEngine.__kill(); } catch (e) {}
+    llmEngine = null;
+  }
+  runTierList(order, 0, 0, false, function(bigEngine){
+    if (llmState !== "ready"){ try { bigEngine.__kill(); } catch (e) {} return; }
+    llmEngine = bigEngine;
+    if (!constrained && oldEngine && oldEngine !== bigEngine){
+      try { if (oldEngine.__kill) oldEngine.__kill(); } catch (e) {}
+    }
+  }, function(){
+    if (constrained && llmState === "ready" && !llmEngine){
+      runTierList(CONTACT_ORDER, 0, 0, false, function(engine){
+        if (llmState === "ready") llmEngine = engine;
+      }, function(){});
+    }
   });
 }
 
-/* One retry on the current tier (transient network failure), then
-   step down. */
-function stepDown(idx, attemptNo){
-  if (attemptNo < 1) tryTier(idx, attemptNo + 1);
-  else tryTier(idx + 1, 0);
+/* Walk a tier list: pre-flight gating and dead tiers are skipped
+   BEFORE any attempt (a gated-out tier is never attempted — the
+   cascade steps down on load errors, never on a crash it had to
+   survive). One retry per tier, per-tier timeout, step down on
+   exhaustion. onOk(engine) fires with the first tier that loads;
+   onFail() when the list is exhausted. showStatus=false runs
+   silently (background upgrade). */
+function runTierList(order, pos, attemptNo, showStatus, onOk, onFail){
+  if (pos >= order.length){ onFail(); return; }
+  var idx = order[pos];
+  var tier = ENGINE_TIERS[idx];
+  if (!tierAllowed(idx) || deadTiers[idx]){
+    runTierList(order, pos + 1, 0, showStatus, onOk, onFail);
+    return;
+  }
+  if (showStatus) setStatus(tierStatusText(idx, 0));
+  var settled = false;
+  function fail(){
+    if (attemptNo < 1) runTierList(order, pos, attemptNo + 1, showStatus, onOk, onFail);
+    else runTierList(order, pos + 1, 0, showStatus, onOk, onFail);
+  }
+  var timer = setTimeout(function(){
+    if (!settled){ settled = true; fail(); }
+  }, tier.timeoutMs);
+  loadTierEngine(tier, function(pct){
+    if (!settled && showStatus) setStatus(tierStatusText(idx, pct));
+  }).then(function(engine){
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    try { engine.__tier = idx; } catch (e) {}
+    onOk(engine);
+  }).catch(function(){
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    fail();
+  });
 }
 
 /* Queued messages are answered in order once a brain lands. */
@@ -745,8 +1051,17 @@ function drainQueue(){
 
 var longAsk = /\b(explain|in detail|tell me more|story|rant|essay|describe|elaborate)\b/i;
 
-function generateOnce(msgs, attempt, text){
-  return llmEngine.chat.completions.create({
+/* Per-tier token budget from the two hard ceilings (Jacob): simple
+   answers finish inside 4 seconds, complicated ones inside 15 —
+   sized from each tier's expected tokens/sec; weaker tiers answer
+   shorter. The long budget applies only to complicated asks. */
+function tokenCap(text){
+  var tier = ENGINE_TIERS[(llmEngine && llmEngine.__tier) || 1];
+  return longAsk.test(text) ? tier.maxTokensLong : tier.maxTokens;
+}
+
+function samplingOpts(msgs, attempt, text){
+  return {
     messages: msgs,
     temperature: BASE_SAMPLING.temperature + 0.05 * attempt,
     top_p: BASE_SAMPLING.top_p,
@@ -754,11 +1069,93 @@ function generateOnce(msgs, attempt, text){
     frequency_penalty: BASE_SAMPLING.frequency_penalty,
     presence_penalty: BASE_SAMPLING.presence_penalty,
     stop: ["\nUser:", "User:", "\nVisitor:"],
-    max_tokens: longAsk.test(text) ? 700 : 220
-  }).then(function(res){
+    max_tokens: tokenCap(text)
+  };
+}
+
+/* ---------- watchdog + auto-recovery ----------
+   Every generation call races a watchdog. A worker that dies,
+   errors, or stalls past the limit is executed (__kill), its tier
+   is marked dead for the session, and answerNow steps the cascade
+   down and re-answers the pending question — no question is ever
+   left hanging. Recovery is silent except the single status line. */
+var engineDied = false;
+var GEN_WATCHDOG_MS = 50000;
+function killCurrentEngine(){
+  if (!llmEngine) return;
+  if (llmEngine.__tier != null) deadTiers[llmEngine.__tier] = true;
+  try { if (llmEngine.__kill) llmEngine.__kill(); } catch (e) {}
+  llmEngine = null;
+  if (llmState === "ready") llmState = "idle";
+}
+function callEngine(factory){
+  return new Promise(function(resolve, reject){
+    var settled = false;
+    var timer = setTimeout(function(){
+      if (settled) return;
+      settled = true;
+      engineDied = true;
+      killCurrentEngine();
+      reject(new Error("engine watchdog"));
+    }, GEN_WATCHDOG_MS);
+    factory().then(function(v){
+      if (!settled){ settled = true; clearTimeout(timer); resolve(v); }
+    }, function(e){
+      if (!settled){ settled = true; clearTimeout(timer); reject(e); }
+    });
+  });
+}
+
+function generateOnce(msgs, attempt, text){
+  return callEngine(function(){
+    return llmEngine.chat.completions.create(samplingOpts(msgs, attempt, text));
+  })
+  .then(function(res){
     var out = res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content;
     return out ? String(out).trim() : "";
   });
+}
+
+/* Streaming attempt: token pieces feed a SentenceGate; only complete,
+   duplicate-checked sentences are released to the reveal. Resolves
+   when the stream ends (or rejects on any stream failure). */
+function streamAttempt(msgs, text, onChunk){
+  var opts = samplingOpts(msgs, 0, text);
+  if (llmEngine.__streamCreate){
+    return callEngine(function(){ return llmEngine.__streamCreate(opts, onChunk); });
+  }
+  opts.stream = true;
+  return callEngine(function(){
+    return llmEngine.chat.completions.create(opts).then(async function(stream){
+      for await (var chunk of stream){
+        var d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
+        if (d && d.content) onChunk(d.content);
+      }
+    });
+  });
+}
+
+/* Streamed, sentence-gated generation. If the stream drops a
+   sentence (dirty), comes back empty, or fails outright, the
+   whole-reply guarded path runs instead — the guarantee holds
+   either way; only gate-passed sentences were ever on screen. */
+function generateStreamed(msgs, text, prior, ctl, doneCb){
+  var gate = new SentenceGate(prior);
+  streamAttempt(msgs, text, function(chunk){
+    var released = gate.push(chunk);
+    if (released.length) ctl.setTarget(gate.released.join(" "));
+  }).then(function(){
+    if (engineDied) return doneCb(null, true);
+    var res = gate.finish();
+    if (!res.dirty && res.text && res.text.length >= 3) return doneCb(res.text, false);
+    fallback();
+  }).catch(function(){
+    if (engineDied) return doneCb(null, true);
+    fallback();
+  });
+  function fallback(){
+    generateGuarded(msgs, text, prior, function(reply, died){ doneCb(reply, died); });
+  }
 }
 
 /* Guarded generation: up to 3 attempts with escalating repetition
@@ -773,7 +1170,7 @@ function generateGuarded(msgs, text, prior, show){
       attempts.push(reply);
       var bad = !reply || reply.length < 3 ||
         guard.duplicates(reply, prior).length > 0;
-      if (!bad) return show(reply);
+      if (!bad) return show(reply, false);
       attempt++;
       if (attempt < 3) return tryOnce();
       var best = attempts.slice().sort(function(a, b){
@@ -782,27 +1179,33 @@ function generateGuarded(msgs, text, prior, show){
       })[0];
       var stripped = guard.strip(best || "", prior);
       if (!stripped) stripped = guard.strip(best || "", []);
-      show(stripped || best || "");
+      show(stripped || best || "", false);
     }).catch(function(){
+      if (engineDied) return show(null, true);
       attempt++;
       if (attempt < 3 && attempts.length) return tryOnce();
-      show(attempts.length ? (guard.strip(attempts[0], prior) || attempts[0]) : "");
+      show(attempts.length ? (guard.strip(attempts[0], prior) || attempts[0]) : "", false);
     });
   }
   tryOnce();
 }
 
 function answerNow(text, doneCb){
+  engineDied = false;
   var t = addMsg('Daddy Nietzsche', 'Thinking…', 'bot');
+  var ctl = startReveal(t.querySelector('p'));
   var modeLine = (mode && window.DN_BRAIN.modes[mode]) || null;
   var msgs = conv.buildMessages(window.DN_BRAIN.system, modeLine);
   var prior = conv.priorReplies();
-  generateGuarded(msgs, text, prior, function(reply){
+  generateStreamed(msgs, text, prior, ctl, function(reply, died){
+    if (died) return recover();
     if (!reply){
       /* one fresh pass before giving the turn back — an empty reply
          is never displayed and never replaced with a canned line */
-      generateGuarded(msgs, text, prior, function(reply2){
+      generateGuarded(msgs, text, prior, function(reply2, died2){
+        if (died2) return recover();
         if (!reply2){
+          ctl.finish('');
           if (t.parentNode) t.parentNode.removeChild(t);
           setStatus("The pipes hiccuped on that one — say it again and I will answer it.");
           if (doneCb) doneCb();
@@ -814,8 +1217,21 @@ function answerNow(text, doneCb){
     }
     finishReply(reply);
   });
+  function recover(){
+    /* The brain died mid-answer: the watchdog already executed it.
+       Step the cascade down and answer THIS question with the next
+       brain — the visitor never repeats himself, never sees a dead
+       chat. One status line, updated in place. */
+    ctl.finish('');
+    if (t.parentNode) t.parentNode.removeChild(t);
+    setStatus("That brain just died on me — stepping down and answering anyway.");
+    pendingQueue.unshift(text);
+    llmState = "idle";
+    ensureEngine();
+    if (doneCb) doneCb();
+  }
   function finishReply(reply){
-    revealReply(t.querySelector('p'), reply);
+    ctl.finish(reply);
     log.scrollTop = log.scrollHeight;
     conv.addAssistant(reply);
     if (doneCb) doneCb();
@@ -863,4 +1279,11 @@ document.querySelectorAll('#dn-chips button').forEach(function(b){
     else handleUser('', m);
   });
 });
+
+/* Warm-up (speed rule): the brain starts loading the moment the
+   page opens, not at the first click — first contact should find
+   him ready or nearly ready. */
+ensureEngine();
+}
+try { initWidget(); } catch (e) { /* the page outranks the widget */ }
 })();

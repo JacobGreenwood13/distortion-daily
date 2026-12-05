@@ -47,17 +47,68 @@ assert.ok(conv.buildMessages('SYS', null)[0].content.indexOf('WHO YOU') !== -1);
 
 console.log('ALL JS TESTS PASS');
 
-// --- cascade: tier table + status text ---
+// --- cascade: GPU-only tier table + status text + gating + probe ---
 const T = M.ENGINE_TIERS;
-assert.strictEqual(T.length, 5);
-assert.deepStrictEqual(T.map(t => t.kind), ["webllm", "webllm", "webllm", "onnx", "onnx"]);
+assert.strictEqual(T.length, 3);
+assert.deepStrictEqual(T.map(t => t.kind), ["webllm", "webllm", "webllm"]);
 assert.strictEqual(T[0].model, "Qwen2.5-7B-Instruct-q4f16_1-MLC");
 assert.strictEqual(T[1].model, "Qwen2.5-3B-Instruct-q4f16_1-MLC");
 assert.strictEqual(T[2].model, "Qwen2.5-1.5B-Instruct-q4f16_1-MLC");
-assert.strictEqual(T[3].model, "onnx-community/Qwen2.5-1.5B-Instruct");
-assert.strictEqual(T[4].model, "onnx-community/Qwen2.5-0.5B-Instruct");
 assert.ok(T.every(t => t.timeoutMs >= 300000));
-const s0 = M.tierStatusText(0, 42), s3 = M.tierStatusText(3, 0);
+assert.deepStrictEqual(M.CONTACT_ORDER, [2]);
+assert.deepStrictEqual(M.UPGRADE_ORDER, [0, 1]);
+const s0 = M.tierStatusText(0, 42), s2 = M.tierStatusText(2, 0);
 assert.ok(s0.includes("42%"));
-assert.notStrictEqual(s0, s3);
+assert.notStrictEqual(s0, s2);
+// token budgets obey the two ceilings' ordering (simple < long)
+assert.ok(T.every(t => t.maxTokens < t.maxTokensLong));
+// pre-flight gating: Jacob's phone class (Android, capped memory)
+// must never be offered the 3B or 7B; the 1.5B GPU brain is allowed
+const phoneEnv = { gpu: true, mem: 4, cores: 8, mobile: true };
+assert.strictEqual(M.tierAllowed(0, phoneEnv), false);
+assert.strictEqual(M.tierAllowed(1, phoneEnv), false);
+assert.strictEqual(M.tierAllowed(2, phoneEnv), true);
+// no GPU at all -> nothing local is allowed
+const noGpuEnv = { gpu: false, mem: 8, cores: 8, mobile: false };
+assert.strictEqual(M.tierAllowed(2, noGpuEnv), false);
+// proven desktop headroom -> all tiers allowed
+const deskEnv = { gpu: true, mem: 8, cores: 8, mobile: false };
+assert.strictEqual(M.tierAllowed(0, deskEnv), true);
+assert.strictEqual(M.tierAllowed(1, deskEnv), true);
+// unknown memory on desktop -> allowed; on mobile -> heavy tiers denied
+assert.strictEqual(M.tierAllowed(1, { gpu: true, mem: null, cores: 8, mobile: false }), true);
+assert.strictEqual(M.tierAllowed(1, { gpu: true, mem: null, cores: 8, mobile: true }), false);
 console.log("CASCADE TESTS PASS");
+
+// --- WebGPU probe: adapter-level detection, injectable navigator ---
+(async () => {
+  const okNav = { gpu: { requestAdapter: async () => ({}) } };
+  assert.strictEqual(await M.probeWebGPU(okNav), 'ok');
+  const nullNav = { gpu: { requestAdapter: async () => null } };
+  assert.strictEqual(await M.probeWebGPU(nullNav), 'unavailable');
+  const noNav = {};
+  assert.strictEqual(await M.probeWebGPU(noNav), 'absent');
+  const throwNav = { gpu: { requestAdapter: async (o) => {
+    if (o && o.powerPreference) throw new Error('nope');
+    return {};
+  } } };
+  assert.strictEqual(await M.probeWebGPU(throwNav), 'ok');
+  console.log("PROBE TESTS PASS");
+
+  // --- SentenceGate: only checked sentences are released ---
+  const gate = new M.SentenceGate(["Fuck Congress. It is a clown car."]);
+  let rel = gate.push("Fuck Congress. ");
+  assert.deepStrictEqual(rel, []);            // duplicate of a prior reply
+  assert.strictEqual(gate.dirty, true);
+  rel = gate.push("Fresh line here. Another fresh");
+  assert.deepStrictEqual(rel, ["Fresh line here."]);
+  const fin = gate.finish();
+  assert.strictEqual(fin.text, "Fresh line here. Another fresh");
+  assert.strictEqual(fin.dirty, true);
+  const clean = new M.SentenceGate([]);
+  clean.push("One clean line. And another. ");
+  const fin2 = clean.finish();
+  assert.strictEqual(fin2.dirty, false);
+  assert.strictEqual(fin2.text, "One clean line. And another.");
+  console.log("SENTENCEGATE TESTS PASS");
+})().catch(e => { console.error(e); process.exit(1); });
