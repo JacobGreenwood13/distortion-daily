@@ -422,10 +422,80 @@ function addMsg(who, text, cls){
 
 addMsg('Daddy Nietzsche', greetings(), 'bot');
 
-/* Real-LLM path. Set DN_API to the Daddy Worker URL to switch the brain on.
-   While it is empty (or if the call fails), the scripted engine answers. */
+/* Real-LLM paths, in priority order:
+   1. DN_API worker endpoint, if ever set.
+   2. An in-browser LLM (WebLLM, Llama 3.2 3B) running on the reader's own GPU.
+      No accounts, no keys, no server. First open downloads the model once.
+   3. The scripted engine, if WebGPU is unavailable or the model fails. */
 var DN_API = "";
+var DN_MODEL = "Llama-3.2-3B-Instruct-q4f16_1-MLC";
 var history = [];
+var llmEngine = null, llmState = "idle", llmWaiters = [];
+
+function loadBrainFile(cb){
+  if (window.DN_BRAIN) return cb(true);
+  var s = document.createElement('script');
+  s.src = "daddy-brain.js";
+  s.onload = function(){ cb(!!window.DN_BRAIN); };
+  s.onerror = function(){ cb(false); };
+  document.head.appendChild(s);
+}
+function loadLib(cb){
+  if (window.DaddyLLM) return cb(true);
+  var s = document.createElement('script');
+  s.type = "module";
+  s.textContent = "import { CreateMLCEngine } from 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm'; window.DaddyLLM = { CreateMLCEngine: CreateMLCEngine };";
+  document.head.appendChild(s);
+  var tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    if (window.DaddyLLM){ clearInterval(iv); cb(true); }
+    else if (tries > 100){ clearInterval(iv); cb(false); }
+  }, 200);
+}
+function ensureEngine(statusCb, done){
+  if (llmState === "ready") return done(true);
+  llmWaiters.push({ statusCb: statusCb, done: done });
+  if (llmState === "loading") return;
+  if (llmState === "failed") { flushWaiters(false); return; }
+  llmState = "loading";
+  loadBrainFile(function(okBrain){
+    if (!okBrain){ llmState = "failed"; flushWaiters(false); return; }
+    loadLib(function(okLib){
+      if (!okLib || !navigator.gpu){ llmState = "failed"; flushWaiters(false); return; }
+      window.DaddyLLM.CreateMLCEngine(DN_MODEL, {
+        initProgressCallback: function(p){
+          var pct = Math.round((p.progress || 0) * 100);
+          llmWaiters.forEach(function(w){ if (w.statusCb) w.statusCb(pct); });
+        }
+      }).then(function(engine){
+        llmEngine = engine; llmState = "ready"; flushWaiters(true);
+      }).catch(function(){
+        llmState = "failed"; flushWaiters(false);
+      });
+    });
+  });
+}
+function flushWaiters(ok){
+  var ws = llmWaiters; llmWaiters = [];
+  ws.forEach(function(w){ w.done(ok); });
+}
+function webllmReply(text, statusCb, done){
+  ensureEngine(statusCb, function(ok){
+    if (!ok || !llmEngine) return done(scriptedReply(text));
+    var sys = window.DN_BRAIN.system;
+    if (mode && window.DN_BRAIN.modes[mode]) sys += "\n\nMODE: " + window.DN_BRAIN.modes[mode];
+    var msgs = [{ role: "system", content: sys }].concat(history.slice(-10));
+    llmEngine.chat.completions.create({
+      messages: msgs,
+      temperature: 0.9,
+      max_tokens: longAsk.test(text.toLowerCase()) ? 700 : 320
+    }).then(function(res){
+      var out = res && res.choices && res.choices[0] && res.choices[0].message && res.choices[0].message.content;
+      done(out ? String(out).trim() : scriptedReply(text));
+    }).catch(function(){ done(scriptedReply(text)); });
+  });
+}
 
 function scriptedReply(text){
   var r = compose(text, null);
@@ -465,29 +535,34 @@ function deliver(text){
 function ask(text, displayText){
   addMsg('You', displayText || text, 'user');
   history.push({ role: "user", content: text });
-  if (DN_API){
-    var t = addMsg('Daddy Nietzsche', 'He is thinking. The pipes gurgle with significance...', 'bot');
-    llmReply(text, function(reply){
-      t.querySelector('p').textContent = reply;
-      log.scrollTop = log.scrollHeight;
-      history.push({ role: "assistant", content: reply });
-    });
-  } else {
-    var reply = scriptedReply(text);
+  var t = addMsg('Daddy Nietzsche', 'He is thinking. The pipes gurgle with significance...', 'bot');
+  function finish(reply){
+    t.querySelector('p').textContent = reply;
+    log.scrollTop = log.scrollHeight;
     history.push({ role: "assistant", content: reply });
-    deliver(reply);
+  }
+  if (DN_API){
+    llmReply(text, finish);
+  } else if (navigator.gpu) {
+    webllmReply(text, function(pct){
+      t.querySelector('p').textContent = 'Daddy Nietzsche is downloading his brain (one-time, then it stays on this device): ' + pct + '%';
+    }, finish);
+  } else {
+    setTimeout(function(){ finish(scriptedReply(text)); }, 450 + Math.random()*600);
   }
 }
 
 function handleUser(text, forcedMode){
   if (text){ ask(text); }
   else if (forcedMode || mode){
+    var labels = { campaign: "Campaign pitch", philosophy: "Philosophy", toilet: "Toilet joke", congress: "Roast Congress", discordian: "Go Discordian" };
+    var m = forcedMode || mode;
     if (DN_API){
-      var labels = { campaign: "Campaign pitch", philosophy: "Philosophy", toilet: "Toilet joke", congress: "Roast Congress", discordian: "Go Discordian" };
-      var m = forcedMode || mode;
+      ask("Give me a fresh one, Daddy: " + (labels[m] || "surprise me") + ".", labels[m] || "Surprise me");
+    } else if (navigator.gpu) {
       ask("Give me a fresh one, Daddy: " + (labels[m] || "surprise me") + ".", labels[m] || "Surprise me");
     } else {
-      deliver(modeFresh(forcedMode || mode));
+      deliver(modeFresh(m));
     }
   }
 }
