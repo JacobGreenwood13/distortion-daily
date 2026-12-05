@@ -16,3 +16,9 @@
 - per-category: absurd 13, casual 165, connoisseur 112, corrections 18, factual 22, insults 26, legal 48, modes 15, multiturn 17, persona 10, philosophy 40, politics 84
 - filter drops: exact-duplicate 0, near-duplicate 57, over-long reply (12 sentences) to a short question 2, over-long reply (6 sentences) to a short question 3, scene-setting opener 1
 - balance targets: absurd 150, casual 350, connoisseur 250, corrections 150, factual 200, insults 150, legal 350, modes 200, multiturn 350, philosophy 250, politics 350
+
+## v3 — hand batches 17-22 added: 61 profanity-natural examples in failing categories (politics 12, insults 12, factual 12, connoisseur 12, multiturn 5, casual 8); repetition-audited clean against prior corpus
+- total examples: 651
+- per-category: absurd 13, casual 173, connoisseur 125, corrections 18, factual 35, insults 41, legal 51, modes 16, multiturn 25, persona 12, philosophy 41, politics 101
+- filter drops: exact-duplicate 0, near-duplicate 57, over-long reply (12 sentences) to a short question 2, over-long reply (6 sentences) to a short question 3, scene-setting opener 1
+- balance targets: absurd 150, casual 350, connoisseur 250, corrections 150, factual 200, insults 150, legal 350, modes 200, multiturn 350, philosophy 250, politics 350
