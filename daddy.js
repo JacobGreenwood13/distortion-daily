@@ -208,7 +208,7 @@ function respond(raw){
   var q = raw.toLowerCase();
   var i;
   for (i = 0; i < nameBank.length; i++){ if (nameBank[i].k.test(q)) return nameBank[i].r; }
-  if (/(cocaine|drugs|hooker|hookers|stripper|snort|bender|get high|weed|meth|party animal|edgelord|edgy)/.test(q)) return pick(partyBank);
+  if (/(cocaine|drugs|hooker|hookers|stripper|snort|bender|get high|weed|meth|party animal|party days|partied|wild nights|edgelord|edgy)/.test(q)) return pick(partyBank);
   if (/(authority|rebel|anarch|obey|cops|police|the man|establishment)/.test(q)) return pick(authorityBank);
   if (/fart/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)) return fartAnswer();
   if (/fart/.test(q)) return pick(toiletJokes);
