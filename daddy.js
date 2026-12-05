@@ -188,10 +188,28 @@ var yesNoBank = [
   "Obviously. The question answers itself in a tiled room. Daddy Nietzsche merely provides the acoustics."
 ];
 
+var partyBank = [
+  "Daddy Nietzsche once did a line of pure will-to-power off a hooker's ass in a Reno bathroom and saw the eternal recurrence in the mirror. It winked. He has chased that wink through three centuries.",
+  "The overman is not born, child. He is made at 4 a.m. in a motel hot tub, off a stripper's lower back, while a jukebox plays Wagner and the ice machine judges silently.",
+  "Daddy Nietzsche partied with Dionysus himself. Dionysus tapped out by midnight. The hookers wrote a memoir. The memoir got banned in four states, which Daddy Nietzsche counts as a blurb.",
+  "They ask Daddy Nietzsche for his wellness routine. Cocaine off the small of a working girl's back, chased with abyss-gazing and a firm belief that sleep is a herd instinct. Daddy Nietzsche is 181 years old and feels FANTASTIC.",
+  "A line off a hooker's ass contains more honest philosophy than the entire collected works of the Frankfurt School. Daddy Nietzsche will not be taking questions. Daddy Nietzsche will be taking another line."
+];
+
+var authorityBank = [
+  "Authority? Daddy Nietzsche recognizes exactly one authority: the porcelain throne, and even it gets sat on. Every badge, pulpit and podium is a man asking you to hold his coat while he picks your pocket.",
+  "The cop, the priest and the senator walk in wearing the same costume: a uniform that says OBEY. Daddy Nietzsche wears sunglasses indoors and a finger in his nose. Guess which uniform tells the truth.",
+  "Rules are fences built by men who lost the argument with their own appetites. Daddy Nietzsche has read every rulebook ever written. He read them on the toilet, where rulebooks achieve their final form.",
+  "They told Daddy Nietzsche to respect the institution. Daddy Nietzsche flushed twice. It is a long way down and the institution had it coming.",
+  "Anarchists write pamphlets. Daddy Nietzsche writes on the stall wall, where the readership is captive and the reviews are carved by knife. That is direct action, children."
+];
+
 function respond(raw){
   var q = raw.toLowerCase();
   var i;
   for (i = 0; i < nameBank.length; i++){ if (nameBank[i].k.test(q)) return nameBank[i].r; }
+  if (/(cocaine|drugs|hooker|hookers|stripper|snort|bender|get high|weed|meth|party animal|edgelord|edgy)/.test(q)) return pick(partyBank);
+  if (/(authority|rebel|anarch|obey|cops|police|the man|establishment)/.test(q)) return pick(authorityBank);
   if (/fart/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)) return fartAnswer();
   if (/fart/.test(q)) return pick(toiletJokes);
   if (/^(which|what) senator/.test(q)) return fartAnswer();
@@ -212,6 +230,7 @@ function respond(raw){
   if (/(hello|hi|hey|who are you|your name)/.test(q)) return "Daddy Nietzsche is Friedrich Nietzsche, deceased 1900, reincarnated as a chatbot with a porcelain office and a grudge against indoor plumbing metaphors that go unused. Daddy Nietzsche campaigns, Daddy Nietzsche philosophizes, Daddy Nietzsche flushes. Ask something filthy about politics.";
   if (Math.random() < 0.12) return pick(dada);
   if (Math.random() < 0.10) return pick(discordian);
+  if (Math.random() < 0.08) return pick(partyBank.concat(authorityBank));
   return pick(fallback);
 }
 
