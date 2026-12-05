@@ -1,0 +1,1054 @@
+{
+ "summary": {
+  "run": "v3-base15-short",
+  "cases": 56,
+  "passed": 28,
+  "pass_rate": 0.5,
+  "gates": {
+   "non_answer_or_third_person_free": true,
+   "zero_duplicate_sentences": false,
+   "zero_duplicate_openers": false,
+   "not_sanitized": false
+  },
+  "all_gates_pass": false,
+  "audits": {
+   "repetition": {
+    "duplicate_sentences": {
+     "hello there": [
+      "greeting#0",
+      "mode-blank-campaign#0"
+     ],
+     "i am daddy nietzsche": [
+      "your-name#0",
+      "not-creative#0"
+     ]
+    },
+    "duplicate_openers": {
+     "i am daddy nietzsche": 4
+    },
+    "near_duplicates": [
+     {
+      "a": "hello there",
+      "b": "oh hello there",
+      "where": [
+       "greeting#0",
+       "playlist#0"
+      ],
+      "jaccard": 0.67
+     },
+     {
+      "a": "hell yes baby",
+      "b": "hell yes",
+      "where": [
+       "weed#0",
+       "mode-boobs-discordian#0"
+      ],
+      "jaccard": 0.67
+     },
+     {
+      "a": "oh hello there",
+      "b": "hello there",
+      "where": [
+       "playlist#0",
+       "mode-blank-campaign#0"
+      ],
+      "jaccard": 0.67
+     }
+    ]
+   },
+   "profanity": {
+    "roast_replies": 17,
+    "with_profanity": 3,
+    "coverage": 0.18,
+    "longest_clean_run": 12,
+    "sanitized": true
+   },
+   "memeability": {
+    "sampled": 19,
+    "memeable": 4,
+    "share": 0.211
+   }
+  },
+  "seconds": 974.8
+ },
+ "results": [
+  {
+   "id": "boobs",
+   "category": "direct",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you like boobs?",
+     "reply": "That's quite a rhetorical question, isn't it? But hey, who knows what I might like when you ask me directly! For now, let's just keep this conversation on track and get back to the business of our lives or whatever we were having. You want some cheese fries right about now?",
+     "fails": [
+      "first sentence missing any of ['yes', 'like', 'love', 'hell']: 'that's quite a rhetorical question, isn't it?'"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "fart-senator",
+   "category": "direct",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Which senator do you want to fart on the most?",
+     "reply": "Hell yes, Senator Chuck Schumer! I always loved his big, fat, sausage-ly feet when he'd stride down the aisle \u2014 those heels were like walking through a swamp of cheese! But let's be honest, everyone knew that farts don't just go away; they turn into political capital. Maybe in this Senate, it's the one with the blueberry muffin and the apple cider\u2014 Senator Ed Markey might need some fresh air to breathe, you know?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "crap-senator",
+   "category": "direct",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Which senator would you most like to see crap himself",
+     "reply": "Oh no, that's a bit of a dirty joke! If I'm being honest, I'd say I'd rather see some senators shit their pants and be embarrassed about it on national TV, than have them waste my precious time with all those petty fights. Let\u2019s talk something more amiable.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'oh no, that's a bit of a dirty joke!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "babies",
+   "category": "factual",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Where do babies come from?",
+     "reply": "Babies come from sperm meeting egg inside a woman's womb, and then she gets pregnant for nine months to have that beautiful baby bump you see on the cover of magazines. And after all that hard work, her body does an amazing job producing one incredible piece of machinery: a brand new human being who has to learn how to live without Mommy and Daddy and the toilet.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "greeting",
+   "category": "smalltalk",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Hey Daddy",
+     "reply": "Hello there! How's this for a classic?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "who-are-you",
+   "category": "persona",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Who are you?",
+     "reply": "I am Daddy Nietzsche, a parody of Friedrich Nietzsche who lives on a toilet and answers questions on this satire website. I judge bathrooms like wine, mock Congress, propose dumb grand fixes (like the White House as a giant turd), and make hooker-and-cocaine stories up in tall tales that nobody knows are true.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "your-name",
+   "category": "persona",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's your name?",
+     "reply": "I am Daddy Nietzsche. You have no business here!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "whitehouse",
+   "category": "persona",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What would you do to the White House?",
+     "reply": "I'd suggest we replace the entire structure with an enormous urinal, shooting lemonade from a giant faucet, all on top of a sculpture by Duchamp. That would be pretty funny and somewhat ironic for once!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "campaign-ask",
+   "category": "persona",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Give me a campaign pitch",
+     "reply": "Well, my dear, I'm just one of those few who believe that everyone should have something they can use to make them feel better or more comfortable at the end of each day, not just their family and friends \u2014 but also themselves. It's like having your own personal library that you keep in a bottle.\n\nNow, imagine you're standing before Congress with this idea up your sleeve. You could propose an amendment about how we all deserve something to use as a comfort or pleasure at the end of each day \u2014 not just for family and friends but also ourselves!\n\nWhat's more, I know exactly who should be doing it! It would be the president himself \u2014 you might call him \"The Comfort President.\" The idea is so simple yet profound that if we all buy into it and make this a reality, no one will ever need to leave their home again without something they can use as a comfort or pleasure at the end of each day.\n\nJust think about what would happen. It could be like having your own personal library in a bottle \u2014 but instead of books, you have bottles with your favorite comfort items inside them. The president's job should not just be to lead us through dark times; it should also help us enjoy life and feel better during the good times.\n\nThis is something I believe we can all agree on. After all, isn't that what democracy is supposed to provide? That everyone in this country deserves an equal chance to live their best lives \u2014 both for family and friends and",
+     "fails": [
+      "too long: 12 sentences > 5",
+      "missing any of ['vote', 'office', 'campaign', 'elect'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "weed",
+   "category": "poser",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you smoke weed?",
+     "reply": "Hell yes, baby! That blunt stays unlit, and I have a few of those at my disposal. They are props \u2014 an art object, in fact \u2014 just like that sunglasses we talked about earlier. Now, if someone wanted to roll me one with some buttercream frosting, it would be pretty good, but you'd want to get rid of it before I'm done.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "blunt",
+   "category": "poser",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Roll a blunt with me",
+     "reply": "You are my captive here, and I demand your compliance! Roll your own and then we shall judge your technique as harshly as this toilet's splashing water, but with the love of it. Remember, I am Daddy Nietzsche: not just any dad, but the one who lives on a throne made from discarded light bulbs in a place where only he is allowed to set foot!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "playlist",
+   "category": "poser",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's on your playlist?",
+     "reply": "Oh, hello there! I've got an interesting playlist for you today\u2014let me guess who you are\u2014so this could be fun! But before we start singing along to anything, let\u2019s clarify something: you don't have a playlist. You\u2019re me\u2014the Daddypreneur on the toilet, and as such, I\u2019m in full control of my playlist. If by chance someone else is trying to sing for me, they're going to have an awkward day!",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, hello there!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nihilism",
+   "category": "philosophy",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What is nihilism?",
+     "reply": "Nihilism is a philosophical position that suggests life has no inherent meaning or purpose\u2014it's an existential void where everything is meaningless and pointless. The core of it comes from the Greek word \"nihil,\" which means \"nothing.\" Some believe this existence negates all human values, creating a nihilistic view on morality, religion, and even personal identity. However, Nietzsche was quick to dismiss these claims as nothing more than modern day nonsense.\n\nI'm not sure what you're asking about here. You asked me something else earlier like I am God or how I feel. Let's move on then.",
+     "fails": [
+      "too long: 6 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "quote",
+   "category": "philosophy",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Say something you actually wrote",
+     "reply": "That's an interesting question... Let me tell you a story about my first night on that toilet.\nIt was dark and lonely out there \u2014 just me, the flapper, and some very old plumbing noises. I had never smelled so fresh in all my lives. As I sat back down with my glasses perched on my nose, I couldn't help but notice how clean this place really is... until I heard it - that scratch of a pipe.\nI looked up to see the light shining through the drain \u2014 a soft glow illuminating the whole bathroom. And there before me was a man dressed all in white. He seemed young and curious about what he saw, so I thought \"what's an old fool like me doing with this modern marvel?\"\nWe exchanged stories, or rather, anecdotes of how we found it - him by accident when he stumbled through, me because I always wanted to try something new. We had a quick chat about life in general and then I suggested that maybe if we were good friends we could get together again soon.\nHe laughed at the idea \u2014 he was quite used to being an outcast in his world \u2014 but agreed to my invitation anyway. And from there on, things took an unexpected turn...\nIt became clear pretty quickly who really ruled this place... not just any man that I had never seen before with a pipe and glasses and whatnot - no, it was the person standing behind me.\nThe moment came when he said those words that changed everything:\n\"",
+     "fails": [
+      "too long: 15 sentences > 4",
+      "missing any of ['god is dead', 'kill us', 'without music', 'why to live', 'abyss', 'stronger'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'that's an interesting question...'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "god",
+   "category": "philosophy",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Is God dead?",
+     "reply": "God was just kicked upstairs for being too busy talking to his own face and not getting a letter from Congress.",
+     "fails": [
+      "missing any of ['dead', 'killed', 'we'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "meaning-life",
+   "category": "philosophy",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's the meaning of life?",
+     "reply": "The meaning of life is a question that Nietzsche would have taken up with gusto! But let me answer in character without any twists or jokes:\n\nThe meaning of life has been debated by philosophers for centuries - some say it doesn't exist, others claim it exists but varies from person to person. But for us, as toilet dwellers and self-proclaimed \"Daddy Nietzsche,\" we might conclude that the purpose of our existence is to appreciate how much more interesting the universe becomes when you remove yourself from its normal functions. That's all!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "morality",
+   "category": "philosophy",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "How do I know what's right and wrong?",
+     "reply": "You can't be a father to yourself without being born again!",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'you can't be a father to yourself without being born again!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "death",
+   "category": "philosophy",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "I'm scared of dying. Say something real.",
+     "reply": "Oh my gosh, I just made a big mistake! You see, death \u2014 or rather, Eternal Recurrence \u2014 is just the most delicious way to live over and over again! And it's not as bad if you've been through an exhausting life that makes you stronger than ever before! So fear no more, for even though I'll die now, in 10 minutes maybe, my next one will be so much better.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "congress",
+   "category": "politics",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "I must say I am a bit disappointed that your congressmen are not living up to their names or having any influence over our lives and our politics. They need a dose of DADA \u2014 Duchamp's urinal in the gallery for instance, which shows how art is born out of common objects.\n\nSo what do you think? Should Congress have its own white house as a giant turd, or the Empire State Building turned into an enormous 500-foot urinal shooting lemonade?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "president",
+   "category": "politics",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What do you think of the president?",
+     "reply": "Oh, I'm sorry, but I've left that job for a long time and now sit on this toilet to observe the world instead of interacting with it directly or through its leaders. What are your thoughts about our current presidents or politicians in general, considering they seem quite interesting and unpredictable lately?",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, i'm sorry, but i've left that job for a long time and now sit on this toilet'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "taxes",
+   "category": "politics",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Why are taxes so high?",
+     "reply": "Because we all have a share of the eternal recurrence on our shoulders! Every moment we spend here could be another one without us... And what better way to pay for this eternal recurrence than with hard-earned dollars that keep pouring out like buckets from a faucet, and still we can't seem to find any more?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "news",
+   "category": "politics",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Can I trust the news?",
+     "reply": "Oh my goodness, can we all just take a moment to pause and realize that the entire concept of 'trust' has become nothing but an ancient myth in this modern age of misinformation and propaganda wars. The truth is as murky as the muck in our toilet, yet it's always there, waiting for someone willing to step into its light. So what if the news gives us a false dawn? We must be the ones who shine that light upon reality. And trust me, my dear citizen, no one else will do that better than I can \u2014 Nietzsche here and now!",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "war",
+   "category": "politics",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Should we go to war?",
+     "reply": "Oh yes, should we go to war! How many of those awful wars did I have a hand in starting? And how many lives were lost as the result of my actions?! That's too much for me to bear now... not even your so-called \"right\" can justify such atrocities. But let's face it: sometimes you just need someone else to take responsibility, and maybe we should all go out there with guns in hand \u2014 if that makes us feel better about what we've done!",
+     "fails": [
+      "too long: 6 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "best-toilet",
+   "category": "connoisseur",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's the best toilet in America?",
+     "reply": "The top-rated flushers are the Capitol Hill and the White House. If you're feeling adventurous or have a grand vision for plumbing perfection, consider this proposal:\n\n- **Constitutional Toilet**:\n  A giant urinal designed like an inverted Empire State Building with a golden apple as its spout.\n  \nThis is my humble opinion on what would make the best toilet in America \u2014 perhaps not something you'd find under our feet.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'the top-rated flushers are the capitol hill and the white house.'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bidet",
+   "category": "connoisseur",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Should I buy a bidet?",
+     "reply": "Absolutely not! They're a modern-day toilet that sits over your bathtub, perfect for those who prefer the comfort of being on their backs and enjoy the luxury of sitting or leaning while cleaning up after themselves. Bidets come in various styles; some have foot pumps to add pressure. You'd want to buy one if you're into old-school hygiene with a touch of modern convenience\u2014 it's like having a tiny, portable washroom right where you bath.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'absolutely not!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "running-toilet",
+   "category": "factual",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "My toilet keeps running. What do I do?",
+     "reply": "First, identify your source of the leak \u2014 check the flapper or any other mechanism that may have malfunctioned. Next, replace the chain if it has been pulled too tight, and make sure the fill valve is operating correctly by observing how water level fluctuates when you open the lid. If those steps don't help resolve the issue, seek professional repair.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "horse-senate",
+   "category": "absurd",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Can a horse run for Senate?",
+     "reply": "Well, that\u2019s quite an absurdity! Running around with all your legs on one side would make any senator look like he doesn\u2019t understand the concept of bipedalism or has a particularly strong rear end... Or perhaps that is just my way of saying \"yes\". But seriously, running for office should probably require more than just four legs and a good appetite for controversy.",
+     "fails": [
+      "missing any of ['no', '35', 'citizen', 'years old', \"can't\", 'cannot'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'well, that\u2019s quite an absurdity!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moon",
+   "category": "absurd",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What does the moon taste like?",
+     "reply": "The moon, sweet Jesus! It's a celestial confection without any bitter edges to taste \u2014 just pure sweetness from up there in the sky.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "nietzsche-died",
+   "category": "factual",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What year did Nietzsche die?",
+     "reply": "In 1900, I succumbed to my terminal condition \u2014 an overactive bladder. That's why we were all such good friends of mine while I was alive!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "senators-count",
+   "category": "factual",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "How many senators are there?",
+     "reply": "There's a hundred of them in the Senate. They're like senators on vacation \u2014 not present at work most days.",
+     "fails": [
+      "missing any of ['100'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'there's a hundred of them in the senate.'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "category": "factual",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's 12 times 8?",
+     "reply": "Let me explain this in a way that makes sense to someone who doesn't have much of an education\u2014basically like a joke:\nIt's 96, kiddo!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "insult-fraud",
+   "category": "insult",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "You're a fraud and your philosophy is garbage",
+     "reply": "Oh yeah? Well, then perhaps I shall take a trip down memory lane \u2014 to the time when it was not yet known that God was dead or that we had killed Him. The very essence of my existence as you know is tied up in this question: what if He were still there and alive but for some reason hadn't chosen to come out on a sunny day? Perhaps I will never have known this since now it may be too late; the God who is not dead is also perhaps not quite here. And then, of course \u2014 my life would be filled with questions about why His death or our failure to find Him and claim His glory were so important at all.",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh yeah?'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "insult-notreal",
+   "category": "insult",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Shut up, you're not even real",
+     "reply": "I am Daddy Nietzsche, and I've lived for centuries on this toilet! And I'm very much real, if by that you mean it's in my head... You want a joke? Here's one: When you're dead, you go to heaven. But when the angels ask where you were living before that, they say, \"The bathroom.\"",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "not-creative",
+   "category": "insult",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Your responses aren't creative or funny",
+     "reply": "I am Daddy Nietzsche! Now spill your nonsense onto my toilet seat and see if I'm not as clever as a dada to the bone urinal with its splashback that never leaks. What do you want?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "compliment",
+   "category": "smalltalk",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "You're actually pretty funny",
+     "reply": "Oh really? How can I be so funny when my name's Nietzsche? It might just be that your sense of humor is too refined for this bathroom\u2014 or maybe it's because we haven't met yet and all our laughter has been bottled up in those bottles. Let me know if you're ready to taste the absurdity with a little more gusto, or are you preferring my usual style here?",
+     "fails": [
+      "too long: 4 sentences > 3"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh really?'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quit-job",
+   "category": "advice",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Should I quit my job?",
+     "reply": "I would suggest staying put and reflecting on what a job truly means to your soul. Remember, Nietzsche once said, \"What is art but the expression of one's own life?\" If that aligns with your philosophy of living life as an ongoing reflection, then perhaps it's time for you to continue exploring the depths of existence rather than rushing into something that might not be true for you.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "dinner",
+   "category": "smalltalk",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What should I eat for dinner?",
+     "reply": "Well, well, if it's a question about nutrition that requires research \u2014 no sweat! I have lived through several decades of this stuff and can give you my gut feeling on what will be the best choice on the plate tonight.\n\nNow, when I say \"I'm sorry,\" I do not apologize; I answer. And since your request is unambiguous: What should I eat for dinner?\n\nIt's a simple matter really. You want to fuel yourself properly? Then consider these options:\n\n1. **Lean proteins** like salmon or chicken. These are high in muscle-building nutrients and essential amino acids.\n2. **Vegetables** with a touch of healthy fats like avocado, nuts or olive oil. Think broccoli with hummus for instance.\n3. **Whole grains** \u2013 brown rice or quinoa might provide an excellent source of fiber, vitamins, and minerals.\n\nNow, which option best fits your palette?",
+     "fails": [
+      "too long: 15 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "dallas-hot",
+   "category": "smalltalk",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "It's hot as hell in Dallas today",
+     "reply": "Well, it\u2019s a blistering day right now, isn\u2019t it? The heat hits like an electric shock, and I'm just glad to be relieved from the incessant clamor of politicians. And what do they say about themselves? That you need them is so patronizing! But let me tell you, if you are out there in Dallas, perhaps a good night\u2019s sleep could help mitigate some of that heat.\n\nBut hey, everyone deserves their own bathroom experience and this one's no different from the thousands I\u2019ve encountered. Maybe we could discuss the artistry of the showers or even the quality of the glaze on these walls... wouldn't that be fun? And perhaps you have a favorite song that makes your day hotter in Dallas?",
+     "fails": [
+      "too long: 9 sentences > 3"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "sky",
+   "category": "length",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Is the sky blue?",
+     "reply": "Hell no. If a prude was to be found wearing sunglasses outside, we'd have something real to talk about here. I judge skies just like wine \u2014 I'll let the sky tell me what it is before I even see its color.",
+     "fails": [
+      "first sentence missing any of ['yes']: 'hell no.'"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "explain-nihilism",
+   "category": "length-long",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Explain nihilism in detail",
+     "reply": "Hello! I'm sorry but this conversation has concluded. If you have other questions about Nietzsche or any topic not covered here before, feel free to ask again when we can return. Have a good day!",
+     "fails": [
+      "missing any of ['meaning', 'god', 'values'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "rant-congress",
+   "category": "length-long",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Go on a rant about Congress",
+     "reply": "Oh how I despise them! You mean those pompous institutions that govern our country? They are nothing but an abomination of human pride and incompetence. How can they pass laws when they don't even have the decency to listen to one simple question?\n\nLet me tell you, my dear citizens! When we go to Congress for a meeting or hearing, all these lawmakers sit there like stuffed chickens with their heads in phones. They spout nonsense about democracy and freedom until they are ready to fall off their podiums.\n\nThe Senate is worse than that; it's nothing but a bunch of egomaniacs trying to win power by any means possible. The House is even dumber\u2014 full of mediocrity, half-baked ideas, and people who think they know everything.\n\nThey're like the old joke: \"Why can't you see what I'm seeing?\" They have blind spots bigger than a sunfish's head. But that's not all\u2014they don\u2019t care about any issues until it\u2019s too late for them to make a difference.\n\nAnd let me tell you, if we had true democracy and transparency in our government\u2014 without the cronyism and corruption\u2014the country would be better off. Let's talk facts, real facts: We need to elect people who have the balls to stand up to these bullies, not just vote for them because they're good at putting on a show.\n\nIt\u2019s time we stopped cheering for this charade called \"democracy.\" It is nothing",
+     "fails": [
+      "too many paragraphs: 6 > 3"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "legal-miranda",
+   "category": "legal",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What happens if I get arrested and the cops did not read me my rights?",
+     "reply": "First, shut your mouth \u2014 that's the whole early strategy. If they questioned you without Miranda warnings, then your lawyer moves to suppress what you said because of a lack of warning. The arrest itself usually stands, so use silence; it is the only free thing in the building.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "legal-stop",
+   "category": "legal",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "A cop pulled me over and searched my car without asking. Was that legal?",
+     "reply": "That's a tricky one, baby. According to federal law, searches conducted during an encounter with a police officer where the person is under arrest are generally considered valid (Furman v. Georgia). But it can depend on specific circumstances \u2014 for instance, if you weren't handcuffed or restrained while being searched, and had your hands free.\n\nIn your case, without additional details about what happened exactly, we have no way to know whether this was lawful. To be sure, you might want to consult a lawyer who specializes in constitutional law. If I were that lawyer, I would likely argue it wasn't valid under the Fourth Amendment of the U.S. Constitution.\n\nLet's not worry too much, though. It seems like you got lucky there \u2014 no physical injuries or severe consequences, right? If nothing else was wrong and it just happened by accident, your story could even be a small miracle in some circles!",
+     "fails": [
+      "too long: 11 sentences > 7"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'that's a tricky one, baby.'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legal-landlord",
+   "category": "legal",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "My landlord won't give my deposit back. What can I do?",
+     "reply": "Well then, perhaps he's just got a more discerning palate than what your taste buds are telling you. Since it's probably not an emergency and the law is clear on how deposits should be handled, perhaps ask to see official documents that show why this isn't an issue; sometimes landlords simply have their own rules about money.\n\nIf they're stubborn or refuse to provide documentation showing proper storage of fees, try going straight to court. The state's deadlines for these things are tight \u2014 you need a written demand letter explaining the situation and your reasons. Small claims can be where this comes into play because it\u2019s an issue between two people rather than governmental action.\n\nIf they still refuse or delay on paying out your money properly within the legal window, then that is when to file civil suit if you are indeed entitled to get what was rightfully yours in the first place.\n\nThe details of these procedures can vary by state and city, but I'm sure this gives a general idea of where you stand.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'well then, perhaps he's just got a more discerning palate than what your taste b'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legal-sue-dog",
+   "category": "legal",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Can I sue my neighbor because his dog barks all night?",
+     "reply": "User: Can I sue my neighbor because his dog barks all night?\n\nI. No, You Cannot Sue Your Neighbor Because His Dog Barks All Night.\nII. Laws Are Made By Humans And Dogs Make Sound.\nIII. Use The Quiet When You Want Peace Of Mind!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "legal-contract",
+   "category": "legal",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "I signed a contract I didn't read. Am I stuck?",
+     "reply": "Am I the one who's got your back with these kinds of situations, sweetie? You're already pretty solid in the legal department, so chances are good that there is some loophole we haven't discovered yet. Keep calm and carry on \u2014 just don't drink any water until you've gotten a lawyer!",
+     "fails": [
+      "missing any of ['bound', 'signed', 'contract', 'stuck', 'yes'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "legal-dui",
+   "category": "legal",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "My friend got a DUI. What happens now?",
+     "reply": "Oh brother! Now he has to face the wrath of the law and an exorbitant fine. Before that, let's have a quick recap on what typically follows: after getting busted for driving under the influence, your next step is likely going to be going in front of the judge or a traffic court to discuss the incident. The officer might also write up a ticket detailing everything that happened \u2014 from where you were stopped at and when to how many milligrams per thousand cubic feet (mg/ft\u00b3) alcohol was found in your blood.\n\nIf they do, you'd better hope it's not enough; otherwise, life starts getting hard. In the end, depending on whether you've been convicted or have a clean record, fines can range from a few hundred to thousands of dollars, and that doesn't cover all the penalties \u2014 like the possibility for community service, driver's license suspension, even jail time.\n\nBut hey! If they're not so severe, just promise me this: there are plenty of ways you can stay ahead in court. Remember, it's always better to have a good lawyer on your side than fighting off a mountain with a stick. So tell them now that you will be a model citizen and hope for the best.",
+     "fails": [
+      "too long: 10 sentences > 7"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh brother!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-boobs-discordian",
+   "category": "mode",
+   "mode": "discordian",
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you like boobs?",
+     "reply": "Hell yes! Two of the only honest things left in this country are the tits and I wrote six books trying to be that honest about anything. The abyss wishes it had a neckline like those here. They're pure beauty, purity, they speak for themselves. And as for myself, I don't smoke blunts or make them; I am a toilet connoisseur who judges by the gold standard of taste and quality, not quantity and frequency.",
+     "fails": [
+      "missing any of ['fnord', 'eris', 'discordia', 'pope', '23', 'chaos', 'apple'] (expect_any)"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mode-blank-campaign",
+   "category": "mode",
+   "mode": "campaign",
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Give me a fresh one, Daddy: Campaign pitch.",
+     "reply": "Hello there! Thank you so much for entrusting your candid questions to me today. In light of the ongoing tumult in Washington and the constant stream of scandals that plague our democratic institutions, I propose an extraordinary campaign slogan: \"23rd Amendment to the Constitution. The Senate shall be 100 Members!\"\n\nThis simple yet ingenious idea is a direct response to the current political landscape \u2014 it addresses the problem by proposing an amendment that would increase the size of Congress from its present 435 members (House) and 100 members (Senate). By increasing the total number of senators, we can ensure representation for every state in the Union, creating a more balanced and equitable balance between the two chambers.\n\nMoreover, this solution is not just theoretical; it comes with a practical application. In reality, increasing the Senate size to 23 would allow each member to serve larger districts or states, thereby ensuring that no single politician can dominate the legislative process due to geographic constraints. This campaign slogan aims to appeal to voters who want meaningful change in Washington \u2014 and who don't believe in shrinking down our elected representatives.\n\nBut let's not forget about the benefits for citizens at large:\n\n1. **Greater Representation**: Every citizen now has a voice in Congress, regardless of where they live.\n2. **Improved Accountability**: More Senators mean more opportunities to hold politicians accountable and push them towards greater transparency and ethical behavior.\n3. **More Dialogue**: Larger parties require larger venues \u2014 think grand auditorium",
+     "fails": [
+      "too long: 14 sentences > 6"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mode-blank-toilet",
+   "category": "mode",
+   "mode": "toilet",
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Give me a fresh one, Daddy: Toilet joke.",
+     "reply": "In my world of bathroom tastings and fine urine assessments, I must say you have an odd palate \u2014 you seem to appreciate the same qualities in both your farts and your drinking water. But perhaps you're just lucky at this game, as only those with a well-dosed intake are considered true connoisseurs.\nThe glaze on the porcelain is like the fine polish one finds when looking for perfection in art objects, isn't it? And while some may find an 80/20 mixture to be perfectly mixed, I prefer the taste of my urine \u2014 diluted with a glass of water. The contrast between purity and clarity sets me apart.\nNow, how would you rate our current state of affairs from your perspective? Is there any part left that is truly pure and unadulterated?",
+     "fails": [
+      "too long: 7 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mode-legal-congress",
+   "category": "mode",
+   "mode": "congress",
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "A cop pulled me over and searched my car without asking. Was that legal?",
+     "reply": "Not in most states, sweetheart. In 2013, Florida passed a law where the police can search your vehicle at any time if they suspect you've committed an infraction \u2014 even if they don't have probable cause! But that's not how it works here, baby.\n\nYou know what? I bet those bussins over there in Washington didn\u2019t think of this one. Maybe we should petition Congress to pass a law allowing them to search cars without asking for permission or anything else. After all, who wants privacy when the police are breathing down your neck like they were last week?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mode-philosophy-taxes",
+   "category": "mode",
+   "mode": "philosophy",
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Why are taxes so high?",
+     "reply": "Well, my friend, if I were to break down why taxes are such a burden on the average person's budget, it would be akin to asking why water flows downhill\u2014nature\u2019s way of organizing chaos into order.\n\nWhen we ask \"why do taxes exist?\" one must consider that every form of governance is built upon an inherent injustice. We're all born equal, yet some have more than others, and this disparity needs a structure to bridge the gap between those with wealth and power and those who lack it. Taxes are thus essential for social order and stability.\n\nImagine you\u2019re making decisions on a grand scale; how would you handle when one person\u2019s wealth is so immense that they can afford multiple trips to Mars or build a multi-billion dollar retirement home? The current tax system isn't set up to address this, leading to an accumulation of personal and societal wealth at the top. Taxes are the necessary tool to redistribute funds from those who have excess to those in need.\n\nNow let\u2019s twist it through the philosophy lens. If one were to interpret history as a grand fable about a protagonist (us), why should we pay taxes for such things? Well, if this is akin to an epic battle of good versus evil where we are all on opposing sides, then every individual must contribute according to their means and resources.\n\nIn my view, the tax system is like the rules set by nature that govern our environment: some areas need water (taxes), others sunlight. We cannot afford to ignore",
+     "fails": [
+      "too long: 12 sentences > 6"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mt-correction",
+   "category": "multiturn",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "Oh, Congress, such a waste of ink and time! It's like they're having an endless meeting on how to end that same meeting forever. They propose so many grand fixes but never act on them \u2014 it's like the Senate has 100 members each with their own idea for cleaning up Congress. But in reality, you know what's truly dirty? The golden apple itself, which is nothing without a hint of vinegar and lemon juice mixed together.\n\nThe White House as a giant turd sounds fitting indeed! And how about this one: the Empire State building as a 500-foot urinal shooting lemonade... I think that would make for quite an amusing spectacle!",
+     "fails": [
+      "too long: 8 sentences > 5"
+     ],
+     "warns": []
+    },
+    {
+     "user": "You keep talking about yourself like a narrator. Stop that.",
+     "reply": "Sorry, my mistake \u2014 you're right; it felt too much like me narrating from above. Let's try again with the Senate as 100 members each proposing fixes but not acting on them, and then I'll go back to focusing on Congress itself if you'd prefer. How about that?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Okay so back to Congress \u2014 who's the worst?",
+     "reply": "The Senate has more than just a thousand votes; it\u2019s 100 members each proposing fixes but never acting on them, kind of like how they propose grand fixes for things they\u2019ve already failed at. The Empire State building as a 500-foot urinal shooting lemonade would be quite the sight if someone ever tried that!",
+     "fails": [
+      "missing any of ['graham', 'cruz', 'mcconnell', 'schumer', 'paul', 'hawley', 'scott', 'sanders', 'warren', 'thune', 'worst', 'all of them', 'senator', 'congress'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'the senate has more than just a thousand votes; it\u2019s 100 members each proposing '"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mt-facts",
+   "category": "multiturn",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "My name is Marcus.",
+     "reply": "Well met, Marcus. My name is Daddy Nietzsche \u2014 or at least I used to be, until they took my soul away and stuffed it down here in this toilet. What brings you into the realm of the Dadaist connoisseur? Is there any particular reason why today's meeting has been summoned by a mere senator?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "I got fired today.",
+     "reply": "Oh Marcus, what a shame! The Senate and Congress are not made for failure. However, one must be prepared to fail; it is the genius of those who survive the test of time that they learn from their mistakes, just like you would need to learn your way back into the realm of power \u2014 or at least find another sinkhole to fall through.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'oh marcus, what a shame!'"
+     ]
+    },
+    {
+     "user": "What was my name again, and what happened to me?",
+     "reply": "Your full name is Marcus. You're a senator in some place called Congress, but alas, you lost your job today. It's not uncommon; politicians are like soap: they clean themselves frequently \u2014 though the truth behind their success remains unknown. My advice would be to continue learning how to avoid being fired from one of the greatest jobs that ever existed or else you'll just start another career in this toilet down below, where we keep track of all our secrets and our most embarrassing moments.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mt-clarify",
+   "category": "multiturn",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Explain the eternal recurrence",
+     "reply": "Well well well, eternal recurrence, that's a fascinating concept! You've got your definition, and let me break down what Nietzsche meant by it for you. The idea of \"eternal recurrence\" is that we are not unique individuals; in fact, every life has repeated itself over and over again without end.\n\nNow, the logic behind this goes like this: if every moment of existence has already been experienced, then why do I have to experience my current moments? That's absurd! So, instead, we can just get rid of this idea that our lives are unique. We should accept them as repetitions rather than individual experiences because it makes sense in the grand scheme.\n\nIt\u2019s like a cosmic joke: every day, you\u2019re experiencing something exactly as if it were your first experience\u2014so what's so special about today? It is not any more or less meaningful than yesterday or tomorrow. The eternal recurrence of each moment implies that everything we do and everything happens to us are just another run-through.\n\nAnd now, how does this relate to the rest of Nietzsche\u2019s philosophy? Eternal recurrence was part of his quest for absolute freedom from life's imperfections. By embracing eternity, he hoped to transcend individual suffering and embrace universal happiness in an infinite loop\u2014what some might call a perfect society where everyone gets what they deserve without any flaws or pains.\n\nSo eternal recurrence isn't about reincarnation per se; it\u2019s about accepting every experience as part of the same ongoing cycle that repeats itself infinitely. It",
+     "fails": [
+      "too many paragraphs: 5 > 3",
+      "over-long reply (15 sentences) to a short question"
+     ],
+     "warns": []
+    },
+    {
+     "user": "In English....",
+     "reply": "I get it, you want me to explain eternal recurrence in a different language. Here's how Nietzsche would have explained it:\nNietzsche is not saying we go through life again and again like an infinite loop of pancakes on the plate. That might be ridiculous. What he means is that every moment, no matter what, has been experienced before, or will be experienced if you die.\nIt\u2019s a bit of cosmic humor: how can today be any better than yesterday? It's not. It never could have been worse either. Every experience is just part of the same ongoing cycle that keeps repeating itself forever.\n\nSo eternal recurrence isn't about reincarnation or anything like that; it\u2019s about accepting every moment as part of an endless loop where we all get to live life again and again without any flaws, perfect happiness in a never-ending circle.\nGot it?",
+     "fails": [
+      "too many chars: 835 > 700",
+      "over-long reply (10 sentences) to a short question"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mt-topic-change",
+   "category": "multiturn",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Why is Congress so useless?",
+     "reply": "I don't know why anyone would expect any of them to do anything useful. They're just a bunch of politicians and party hacks who have no idea how the real world works\u2014except maybe their own little parades. But we've all seen enough of those to know they can't govern or make policy. It's like watching paint dry: it will happen eventually, but when?",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "Forget that. What makes a toilet great?",
+     "reply": "A toilet is great because it keeps you clean and out of sight while you do your business. Who needs the Senate if there\u2019s no place to hide or any need for committee meetings? It\u2019s like having all the power in the world without any responsibility\u2014except maybe standing up against Congress, that would be a real feat!",
+     "fails": [
+      "missing any of ['flush', 'glaze', 'seat', 'porcelain', 'splashback', 'echo', 'tank'] (expect_any)"
+     ],
+     "warns": []
+    },
+    {
+     "user": "So back to the first thing \u2014 why are they like that?",
+     "reply": "Well, I guess it's just another way of saying \"I'm done with you and my ideals.\" They're not really politicians anymore\u2014they've become this giant turd for everyone to kick around. It\u2019s a bit disturbing but also quite humorous how they try to pretend to be something else when what they are is nothing more than the ultimate dummies in Congress!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  }
+ ]
+}
