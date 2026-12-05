@@ -420,6 +420,38 @@ function addMsg(who, text, cls){
 
 addMsg('Daddy Nietzsche', greetings(), 'bot');
 
+/* Real-LLM path. Set DN_API to the Daddy Worker URL to switch the brain on.
+   While it is empty (or if the call fails), the scripted engine answers. */
+var DN_API = "";
+var history = [];
+
+function scriptedReply(text){
+  var r = compose(text, null);
+  if (longAsk.test(text.toLowerCase())) r = expandReply(r, text.toLowerCase());
+  return r;
+}
+
+function llmReply(text, done){
+  var controller = ("AbortController" in window) ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 25000) : null;
+  fetch(DN_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: history.slice(-10), mode: mode || undefined }),
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    if (timer) clearTimeout(timer);
+    if (!res.ok) throw new Error("bad_status");
+    return res.json();
+  }).then(function(data){
+    if (!data || !data.reply) throw new Error("no_reply");
+    done(String(data.reply));
+  }).catch(function(){
+    if (timer) clearTimeout(timer);
+    done(scriptedReply(text));
+  });
+}
+
 function deliver(text){
   var t = addMsg('Daddy Nietzsche', 'He is thinking. The pipes gurgle with significance...', 'bot');
   setTimeout(function(){
@@ -428,26 +460,33 @@ function deliver(text){
   }, 450 + Math.random()*600);
 }
 
+function ask(text, displayText){
+  addMsg('You', displayText || text, 'user');
+  history.push({ role: "user", content: text });
+  if (DN_API){
+    var t = addMsg('Daddy Nietzsche', 'He is thinking. The pipes gurgle with significance...', 'bot');
+    llmReply(text, function(reply){
+      t.querySelector('p').textContent = reply;
+      log.scrollTop = log.scrollHeight;
+      history.push({ role: "assistant", content: reply });
+    });
+  } else {
+    var reply = scriptedReply(text);
+    history.push({ role: "assistant", content: reply });
+    deliver(reply);
+  }
+}
+
 function handleUser(text, forcedMode){
-  var useMode = forcedMode || mode;
-  if (text){
-    addMsg('You', text, 'user');
-    var modeBit = null;
-    if (useMode){
-      /* button angle rides along as the second voice, prompt still leads */
-      modeBit = null;
-      var saved = mode; mode = useMode;
-      var reply = compose(text, null);
-      mode = saved;
-      if (longAsk.test(text.toLowerCase())) reply = expandReply(reply, text.toLowerCase());
-      deliver(reply);
+  if (text){ ask(text); }
+  else if (forcedMode || mode){
+    if (DN_API){
+      var labels = { campaign: "Campaign pitch", philosophy: "Philosophy", toilet: "Toilet joke", congress: "Roast Congress", discordian: "Go Discordian" };
+      var m = forcedMode || mode;
+      ask("Give me a fresh one, Daddy: " + (labels[m] || "surprise me") + ".", labels[m] || "Surprise me");
     } else {
-      var r2 = compose(text, null);
-      if (longAsk.test(text.toLowerCase())) r2 = expandReply(r2, text.toLowerCase());
-      deliver(r2);
+      deliver(modeFresh(forcedMode || mode));
     }
-  } else if (useMode){
-    deliver(modeFresh(useMode));
   }
 }
 
@@ -467,8 +506,8 @@ document.querySelectorAll('#dn-chips button').forEach(function(b){
     document.querySelectorAll('#dn-chips button').forEach(function(x){ x.classList.remove('on'); });
     b.classList.add('on');
     var text = input.value.trim();
-    if (text){ handleUser(text, m); input.value = ''; }
-    else deliver(modeFresh(m));
+    if (text){ ask(text); input.value = ''; }
+    else handleUser('', m);
   });
 });
 })();
