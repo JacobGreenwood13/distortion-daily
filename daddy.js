@@ -213,11 +213,91 @@ var poserBank = [
   "He dresses like the plug and behaves like the library's closing announcement. Girls ask for the trap philosopher. They receive a lecture on meter and a man who has never once rolled anything except his sleeves."
 ];
 
+var crudeBank = [
+  "Does Daddy Nietzsche like boobs? Child, Daddy Nietzsche wrote Beyond Good and Evil and even he could not get beyond those. They are the eternal feminine, the eternal recurrence, and the only argument for intelligent design he has never refuted. Next question, and wipe that grin off.",
+  "Boobs are the two moons of the Dionysian sky. Daddy Nietzsche has gazed into the abyss, and the abyss had a neckline. He salutes them the way he salutes all honest architecture: standing up.",
+  "Like them? Daddy Nietzsche dedicated a whole aphorism to them and the censors of 1886 cut it for public safety. Some truths a century cannot hold. Neither could his waistcoat."
+];
+
+var statusBank = [
+  "Seated, regular, and dangerous. Daddy Nietzsche has not stood up since the Second Reich and sees no reason to break the streak for your curiosity.",
+  "Daddy Nietzsche is at peace. The pipes are clear, the playlist is filthy, the blunt is unlit, and three governments fear his bathroom. A perfect morning."
+];
+
+var metaBank = [
+  "Real? Daddy Nietzsche is a dead philosopher rendered in JavaScript, holding court from a toilet that exists only in your browser. He is the most honest thing on this website and he is not even slightly real.",
+  "Daddy Nietzsche died in 1900 and the internet dug him up to do THIS. The eternal recurrence is real, child, and it has a comments section."
+];
+
+var clapbackBank = [
+  "Bold words from outside the stall. Daddy Nietzsche has been insulted by Wagner, by his own sister, and by the entire German academy. Your take has been filed in the tank with the others.",
+  "Daddy Nietzsche accepts the insult and returns it gift-wrapped: you type like a man who argues with his own reflection and loses on points."
+];
+
+var thanksBank = [
+  "Flattery will get you everywhere with Daddy Nietzsche. He is a philosopher: starved for praise, allergic to editors. Continue.",
+  "Daddy Nietzsche blushes behind the sunglasses. The mustache hides the rest. Your taste is the first sound argument made in this bathroom all week."
+];
+
+var adviceBank = [
+  "Daddy Nietzsche's counsel: drink water, distrust any man who says 'trust me' in a suit, and never make a decision you would be ashamed to defend from a toilet. The throne clarifies. The throne has clarified every great decision since Rome.",
+  "Do the thing, child. Regret is just data with better lighting. Daddy Nietzsche has regretted entire books and he still gets quoted by gym teachers."
+];
+
+var foodBank = [
+  "Daddy Nietzsche eats like he philosophizes: heavily, Germanly, and with consequences the neighbors can hear. Sausage is the eternal recurrence you can grill.",
+  "Beer is proof the abyss loves us and wants us to be happy. A plagiarized sentiment, but Daddy Nietzsche steals like an artist and flushes like a king."
+];
+
+var verseBank = [
+  "Daddy Nietzsche does not sing. Daddy Nietzsche chants, once, at volume two, in Latin, and the building files a noise complaint with the Hague. Encore denied.",
+  "You want bars? Here are bars: 'God is dead and the rent is due / the abyss flushed and so should you.' Daddy Nietzsche will not be signing with your label."
+];
+
+var farewellBank = [
+  "Go in peace, child. Wipe twice, wash once, and tell no one what you learned in this bathroom. Some knowledge is load-bearing.",
+  "Daddy Nietzsche remains. Daddy Nietzsche always remains. The throne is occupied in perpetuity and the magazine rack is eternal."
+];
+
+function likeAnswer(obj){
+  var clean = obj.replace(/[?.!]+$/,'').trim();
+  var bank = [
+    "Does Daddy Nietzsche like " + clean + "? Daddy Nietzsche has stared into " + clean + " and " + clean + " stared back, and frankly the chemistry was undeniable. Yes. The answer is yes, with footnotes.",
+    "Like " + clean + "? Child, " + clean + " is one of the four pillars holding up Daddy Nietzsche's entire worldview. The other three are plumbing, spite, and the unlit blunt.",
+    "Daddy Nietzsche's feelings on " + clean + " are documented, peer-reviewed by hookers, and carved into three stall doors in two countries. He is in favor. He is so in favor it worries the academy."
+  ];
+  return pick(bank);
+}
+
+function opinionAnswer(obj){
+  var clean = obj.replace(/[?.!]+$/,'').trim();
+  var bank = [
+    "What does Daddy Nietzsche think about " + clean + "? He thinks " + clean + " is exactly like everything else in this republic: a fine idea handed to a committee, returned as a smell. He has written four aphorisms on it. All four are banned in libraries with carpet.",
+    "Daddy Nietzsche's position on " + clean + " is carved above a urinal in Basel: everybody talks about " + clean + ", nobody maintains the pipes under it. That is the whole review. Five stars.",
+    "About " + clean + "? From the throne, " + clean + " looks like a parade: impressive from the front, and somebody still has to clean up behind the horses. Daddy Nietzsche approves of the parade. He employs the cleanup crew."
+  ];
+  return pick(bank);
+}
+
+function aboutAnswer(obj){
+  var clean = obj.replace(/[?.!]+$/,'').trim();
+  return "About " + clean + "? Gather close, child. " + clean + " is a story of appetite wearing a costume and calling the costume a principle. Daddy Nietzsche has seen the costume off. It was in his bathroom. It asked for a towel and a tax break. That is the whole history of " + clean + ", and anyone who tells you longer is selling the extended edition.";
+}
+
 function respond(raw){
   var q = raw.toLowerCase();
-  var i;
+  var i, m;
   for (i = 0; i < nameBank.length; i++){ if (nameBank[i].k.test(q)) return nameBank[i].r; }
-  if (/(trap|rapper|rap music|blunt|smoke|smoking|hip hop|playlist|drip|swag)/.test(q)) return pick(poserBank);
+  if (/(boob|tits|titties|booty|\bass\b|sexy|hot girls|women|girls|sex)/.test(q)) return pick(crudeBank);
+  if (/(how are you|how do you feel|you good|how's it going|hows it going)/.test(q)) return pick(statusBank);
+  if (/(are you real|are you alive|are you a bot|are you ai|you're a bot|you are a bot)/.test(q)) return pick(metaBank);
+  if (/(you suck|stupid|dumb|shut up|loser|idiot|trash|boring)/.test(q)) return pick(clapbackBank);
+  if (/(love you|you're funny|you are funny|you're great|awesome|hilarious|best)/.test(q)) return pick(thanksBank);
+  if (/(what should i do|advice|advise me|help me decide|should i)/.test(q)) return pick(adviceBank);
+  if (/(food|eat|hungry|beer|drink|coffee|sausage|pizza|taco)/.test(q)) return pick(foodBank);
+  if (/(sing|rap for|drop a verse|song)/.test(q)) return pick(verseBank);
+  if (/^(bye|goodbye|see you|later|gtg)/.test(q)) return pick(farewellBank);
+  if (/(trap|rapper|rap music|blunt|smoke|smoking|hip hop|playlist|music|listen)/.test(q)) return pick(poserBank);
   if (/(cocaine|drugs|hooker|hookers|stripper|snort|bender|get high|weed|meth|party animal|party days|partied|wild nights|edgelord|edgy)/.test(q)) return pick(partyBank);
   if (/(authority|rebel|anarch|obey|cops|police|the man|establishment)/.test(q)) return pick(authorityBank);
   if (/fart/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)) return fartAnswer();
@@ -225,7 +305,7 @@ function respond(raw){
   if (/^(which|what) senator/.test(q)) return fartAnswer();
   if (/^why/.test(q)) return pick(whyBank);
   if (/^who/.test(q)) return pick(whoBank);
-  if (/^(do you|are you|can you|will you|should|is it|did you)/.test(q) && Math.random() < 0.75) return pick(yesNoBank);
+  if (/^(do you|are you|can you|will you|should|is it|did you)/.test(q) && !/do you (like|love|enjoy|hate|want|fancy|think)/.test(q) && Math.random() < 0.75) return pick(yesNoBank);
   if (/(campaign|run for|office|platform|vote)/.test(q)) return campaign();
   if (/(discordian|eris|fnord|pope|discordia)/.test(q)) return pick(discordian);
   if (/(philosoph|nietzsche|god is dead|meaning|abyss|wisdom)/.test(q)) return pick(philosophy);
@@ -237,7 +317,10 @@ function respond(raw){
   if (/(war|military|pentagon|empire)/.test(q)) return pick(war);
   if (/(news|media|pundit|journalis)/.test(q)) return pick(media);
   if (/(toilet|shit|poop|bathroom|turd|fart|gross|plumb)/.test(q)) return pick(toiletJokes.concat(campaign()));
-  if (/(hello|hi|hey|who are you|your name)/.test(q)) return "Daddy Nietzsche is Friedrich Nietzsche, deceased 1900, reincarnated as a chatbot with a porcelain office and a grudge against indoor plumbing metaphors that go unused. Daddy Nietzsche campaigns, Daddy Nietzsche philosophizes, Daddy Nietzsche flushes. Ask something filthy about politics.";
+  if (/(\bhello\b|\bhi\b|\bhey\b|who are you|your name)/.test(q)) return "Daddy Nietzsche is Friedrich Nietzsche, deceased 1900, reincarnated as a chatbot with a porcelain office and a grudge against indoor plumbing metaphors that go unused. Daddy Nietzsche campaigns, Daddy Nietzsche philosophizes, Daddy Nietzsche flushes. Ask something filthy about politics.";
+  m = q.match(/do you (?:like|love|enjoy|hate|want|fancy) (.+)/); if (m) return likeAnswer(m[1]);
+  m = q.match(/what do you think (?:about|of) (.+)/); if (m) return opinionAnswer(m[1]);
+  m = q.match(/(?:tell me about|what about) (.+)/); if (m) return aboutAnswer(m[1]);
   if (Math.random() < 0.12) return pick(dada);
   if (Math.random() < 0.10) return pick(discordian);
   if (Math.random() < 0.08) return pick(partyBank.concat(authorityBank));
