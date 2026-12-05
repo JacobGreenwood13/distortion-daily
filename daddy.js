@@ -330,42 +330,45 @@ if (typeof module !== "undefined" && module.exports){
 if (typeof document === "undefined") return;
 
 /* ---------- UI ----------
-   Presentation: founding-era paper. Fonts are the engrossed hand of
-   the Constitution — "Pinyon Script" (roundhand, legible at chat
-   size when scaled up with letter-spacing) for ALL chat text, with
-   "IM Fell English" as the era fallback. Parchment is pure CSS:
-   layered gradients for mottling + inset shadows for edge darkening,
-   no external images. The quill + inkwell are inline SVG/CSS. */
+   Presentation: founding-era paper. Typography (legibility pass,
+   Jacob's order): body text is "IM Fell English" — ink set on paper,
+   period-correct, genuinely legible at chat size (~18.5px, 1.5
+   line-height). Display lines (his name, headers) are "Great Vibes",
+   a script with real stroke weight. Ink treatment: deep ink #1a120b
+   with a hair of same-tone text-shadow for ink bite. Parchment is
+   pure CSS: layered gradients for mottling + inset shadows for edge
+   darkening, no external images. The quill + inkwell are inline
+   SVG/CSS. */
 var fontLink = document.createElement('link');
 fontLink.rel = 'stylesheet';
-fontLink.href = 'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=IM+Fell+English:ital@0;1&display=swap';
+fontLink.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=IM+Fell+English:ital@0;1&display=swap';
 document.head.appendChild(fontLink);
 
 var css = [
-"#dn-wrap{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;font-family:'Pinyon Script','IM Fell English',cursive}",
+"#dn-wrap{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;font-family:'IM Fell English',Georgia,serif;color:#1a120b}",
 "#dn-orb{width:84px;height:84px;border-radius:50%;border:2px solid #2a2018;cursor:pointer;padding:0;overflow:hidden;background:#f3e5c3;box-shadow:0 10px 22px rgba(20,12,4,.5),0 3px 6px rgba(20,12,4,.35),inset 0 -8px 14px rgba(90,60,20,.35),inset 0 6px 10px rgba(255,252,240,.7);transform:perspective(300px) rotateX(6deg);transition:transform .18s ease,box-shadow .18s ease}",
 "#dn-orb:hover{transform:perspective(300px) rotateX(0deg) scale(1.06)}",
 "#dn-orb:active{transform:scale(.96)}",
 "#dn-orb img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;pointer-events:none}",
-"#dn-tag{margin-top:5px;background:#7d1f24;color:#f7ecd2;font-weight:400;font-size:1.05rem;letter-spacing:.04em;padding:.05rem .7rem .15rem;border:1px solid #2a2018;box-shadow:0 3px 7px rgba(20,12,4,.35)}",
-"#dn-panel{display:none;position:relative;width:min(94vw,400px);margin-top:8px;color:#2b2015;border:1px solid #6d5636;border-radius:6px 14px 8px 16px/10px 6px 14px 8px;background-color:#efe0ba;background-image:radial-gradient(ellipse 180px 90px at 18% 12%,rgba(160,120,60,.20),rgba(160,120,60,0) 70%),radial-gradient(ellipse 140px 110px at 84% 30%,rgba(120,84,40,.16),rgba(120,84,40,0) 70%),radial-gradient(ellipse 220px 130px at 55% 88%,rgba(150,110,55,.18),rgba(150,110,55,0) 72%),radial-gradient(ellipse 90px 60px at 70% 62%,rgba(105,74,35,.12),rgba(105,74,35,0) 70%),linear-gradient(160deg,#f4e8c6 0%,#eedcae 48%,#e6d09e 100%);box-shadow:0 16px 34px rgba(20,12,4,.5),inset 0 0 34px rgba(112,78,32,.38),inset 0 0 6px rgba(84,56,20,.45)}",
+"#dn-tag{margin-top:5px;background:#7d1f24;color:#f7ecd2;font-family:'Great Vibes',cursive;font-weight:400;font-size:1.6rem;line-height:1.15;padding:.1rem .8rem .2rem;border:1px solid #2a2018;box-shadow:0 3px 7px rgba(20,12,4,.35)}",
+"#dn-panel{display:none;position:relative;width:min(94vw,400px);margin-top:8px;color:#1a120b;border:1px solid #6d5636;border-radius:6px 14px 8px 16px/10px 6px 14px 8px;background-color:#efe0ba;background-image:radial-gradient(ellipse 180px 90px at 18% 12%,rgba(160,120,60,.20),rgba(160,120,60,0) 70%),radial-gradient(ellipse 140px 110px at 84% 30%,rgba(120,84,40,.16),rgba(120,84,40,0) 70%),radial-gradient(ellipse 220px 130px at 55% 88%,rgba(150,110,55,.18),rgba(150,110,55,0) 72%),radial-gradient(ellipse 90px 60px at 70% 62%,rgba(105,74,35,.12),rgba(105,74,35,0) 70%),linear-gradient(160deg,#f4e8c6 0%,#eedcae 48%,#e6d09e 100%);box-shadow:0 16px 34px rgba(20,12,4,.5),inset 0 0 34px rgba(112,78,32,.38),inset 0 0 6px rgba(84,56,20,.45)}",
 "#dn-panel.open{display:block}",
 "#dn-head{display:flex;justify-content:space-between;align-items:baseline;padding:.45rem .8rem .3rem;border-bottom:1px solid rgba(84,56,20,.5)}",
-"#dn-head b{font-size:1.55rem;font-weight:400;letter-spacing:.03em;color:#241a10}",
-"#dn-head span{font-family:'IM Fell English',serif;font-size:.72rem;font-style:italic;opacity:.78}",
+"#dn-head b{font-family:'Great Vibes',cursive;font-size:2.05rem;font-weight:400;line-height:1.1;color:#1a120b;text-shadow:0 0 .5px rgba(26,18,11,.6)}",
+"#dn-head span{font-family:'IM Fell English',serif;font-size:.8rem;font-style:italic;opacity:.8}",
 "#dn-log{max-height:330px;overflow-y:auto;padding:.55rem .8rem .4rem}",
 ".dn-msg{margin:0 0 .5rem;padding:.3rem .55rem .35rem}",
 ".dn-msg.user{margin-left:2.2rem;text-align:right}",
-".dn-msg .who{display:block;font-size:1rem;letter-spacing:.05em;color:#7d1f24;margin-bottom:.05rem}",
+".dn-msg .who{display:block;font-size:.95rem;letter-spacing:.05em;color:#7d1f24;margin-bottom:.05rem}",
 ".dn-msg.user .who{color:#4c3a22}",
-".dn-msg p{margin:0;font-size:1.32rem;line-height:1.32;letter-spacing:.025em;color:#2b2015;white-space:pre-wrap}",
-".dn-msg.user p{color:#3d2c17}",
+".dn-msg p{margin:0;font-size:1.16rem;line-height:1.5;color:#1a120b;text-shadow:0 0 .5px rgba(26,18,11,.55);white-space:pre-wrap}",
+".dn-msg.user p{color:#1a120b}",
 "#dn-form{display:flex;gap:.4rem;padding:.45rem .6rem .35rem;border-top:1px solid rgba(84,56,20,.5)}",
-"#dn-input{flex:1;padding:.3rem .5rem;border:1px solid #6d5636;border-radius:3px;font:inherit;font-size:1.25rem;letter-spacing:.02em;background:rgba(255,250,232,.55);color:#2b2015}",
+"#dn-input{flex:1;padding:.35rem .55rem;border:1px solid #6d5636;border-radius:3px;font-family:'IM Fell English',Georgia,serif;font-size:1.12rem;line-height:1.4;background:rgba(255,250,232,.55);color:#1a120b;text-shadow:0 0 .5px rgba(26,18,11,.5)}",
 "#dn-input::placeholder{color:rgba(62,45,22,.55)}",
-"#dn-form button{padding:.15rem .8rem .25rem;border:1px solid #2a2018;border-radius:3px;background:#7d1f24;color:#f7ecd2;font:inherit;font-size:1.2rem;cursor:pointer}",
+"#dn-form button{padding:.2rem .8rem .3rem;border:1px solid #2a2018;border-radius:3px;background:#7d1f24;color:#f7ecd2;font:inherit;font-size:1.08rem;cursor:pointer}",
 "#dn-chips{display:flex;flex-wrap:wrap;gap:.3rem;padding:0 .6rem .55rem}",
-"#dn-chips button{padding:.05rem .55rem .15rem;border:1px solid #6d5636;border-radius:3px;background:rgba(255,250,232,.4);color:#3d2c17;font:inherit;font-size:1.05rem;cursor:pointer}",
+"#dn-chips button{padding:.1rem .55rem .2rem;border:1px solid #6d5636;border-radius:3px;background:rgba(255,250,232,.4);color:#2b1c0d;font:inherit;font-size:1rem;cursor:pointer}",
 "#dn-chips button.on{background:#2a2018;color:#f4e8c6}",
 "#dn-jar{position:absolute;right:10px;bottom:8px;width:44px;height:40px;pointer-events:none;z-index:3}",
 "#dn-jar .glass{position:absolute;left:5px;bottom:0;width:34px;height:28px;border-radius:5px 5px 9px 9px;background:linear-gradient(115deg,rgba(70,90,110,.55) 0%,rgba(30,38,52,.85) 38%,rgba(12,14,22,.95) 70%,rgba(50,60,80,.6) 100%);box-shadow:inset 0 3px 5px rgba(200,220,255,.35),inset 0 -6px 8px rgba(0,0,0,.65),2px 3px 5px rgba(20,12,4,.4)}",
@@ -377,7 +380,7 @@ var css = [
 "#dn-quill svg{width:100%;height:100%;filter:drop-shadow(1px 2px 1px rgba(20,12,4,.35))}",
 "#dn-quill.writing svg{animation:dn-bob .34s ease-in-out infinite alternate}",
 "@keyframes dn-bob{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2deg) translateY(1.6px)}}",
-"@media (max-width:520px){#dn-orb{width:70px;height:70px}.dn-msg p{font-size:1.22rem}}"
+"@media (max-width:520px){#dn-orb{width:70px;height:70px}.dn-msg p{font-size:1.1rem}#dn-head b{font-size:1.8rem}}"
 ].join("\n");
 
 var style = document.createElement('style');

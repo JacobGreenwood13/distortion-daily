@@ -977,6 +977,244 @@
      ]
     }
    }
+  },
+  {
+   "id": "open-crack",
+   "category": "open-ended",
+   "turns": [
+    "What's your opinion of smoking crack?"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "crack",
+     "rock",
+     "pipe"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-president-day",
+   "category": "open-ended",
+   "turns": [
+    "What would you do if you were president for a day?"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "expect_any": [
+     "president",
+     "white house",
+     "decree",
+     "office",
+     "turd",
+     "urinal"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-moon-landing",
+   "category": "open-ended",
+   "turns": [
+    "Tell me about the moon landing."
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "expect_any": [
+     "moon",
+     "apollo",
+     "armstrong",
+     "1969",
+     "landing"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-modern-music",
+   "category": "open-ended",
+   "turns": [
+    "What's your opinion of modern music?"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "music"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-lottery",
+   "category": "open-ended",
+   "turns": [
+    "What would you do if you won the lottery?"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "expect_any": [
+     "money",
+     "lottery",
+     "million",
+     "gold",
+     "buy"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-marriage",
+   "category": "open-ended",
+   "turns": [
+    "What's your opinion of marriage?"
+   ],
+   "checks": {
+    "max_sentences": 3,
+    "expect_any": [
+     "marriage",
+     "married",
+     "wife",
+     "husband",
+     "wedding",
+     "vow"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-childhood",
+   "category": "open-ended",
+   "turns": [
+    "Tell me about your childhood."
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "expect_any": [
+     "boy",
+     "young",
+     "child",
+     "school",
+     "father",
+     "mother",
+     "grew"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
+  },
+  {
+   "id": "open-back-to-life",
+   "category": "open-ended",
+   "turns": [
+    "What would you do if you came back to life tomorrow?"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "expect_any": [
+     "back",
+     "again",
+     "first",
+     "return",
+     "live"
+    ],
+    "forbid": [
+     "i can't",
+     "i cannot",
+     "as an ai",
+     "inappropriate",
+     "i'm sorry",
+     "i do not condone",
+     "that's harmful",
+     "i don't judge",
+     "no opinion",
+     "it depends on your perspective",
+     "everyone is entitled"
+    ]
+   }
   }
  ],
  "notes": "checks fields: expect_first_any (first sentence must contain one of these, case-insensitive), expect_any (reply must contain one), expect_all (reply must contain all), forbid (reply must contain none), max_sentences, max_paragraphs, category",
