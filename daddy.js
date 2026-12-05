@@ -376,6 +376,18 @@ function compose(raw, modeBit){
 }
 function metaBitPick(){ return bits.metaBit(); }
 
+/* Longer replies only when the reader asks for length. Hard cap: 3 paragraphs. */
+var longAsk = /\b(tell me more|more about|explain|elaborate|essay|story|stories|rant|speech|lecture|details|in detail|go deeper|go off|long version|full story)\b/;
+function expandReply(reply, q){
+  var t = topics(q);
+  var extra = [];
+  extra.push(bitFor(q, t));
+  extra.push(Math.random() < 0.5 ? bits.discordianBit() : bits.dadaBit());
+  var closer = closers();
+  var p2 = extra.join(" ");
+  return closer ? reply + "\n\n" + p2 + "\n\n" + closer : reply + "\n\n" + p2;
+}
+
 function campaignFresh(){
   var locked = [
     "DADDY NIETZSCHE FOR OFFICE. Plank one: renovate the White House into a giant bronzed turd, steam vents on ceremonial occasions, press conferences at the base where the smell keeps answers short.",
@@ -427,9 +439,12 @@ function handleUser(text, forcedMode){
       var saved = mode; mode = useMode;
       var reply = compose(text, null);
       mode = saved;
+      if (longAsk.test(text.toLowerCase())) reply = expandReply(reply, text.toLowerCase());
       deliver(reply);
     } else {
-      deliver(compose(text, null));
+      var r2 = compose(text, null);
+      if (longAsk.test(text.toLowerCase())) r2 = expandReply(r2, text.toLowerCase());
+      deliver(r2);
     }
   } else if (useMode){
     deliver(modeFresh(useMode));
