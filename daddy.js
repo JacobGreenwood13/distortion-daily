@@ -15,8 +15,12 @@
      5. runs every model reply through the RepetitionGuard before it
         is shown: a duplicate sentence is never displayed,
      6. passes mode (button) + typed input to the model, blended.
-   If the model cannot load in this browser, the widget says so
-   plainly. It never fakes an answer. */
+   The brain loads through a CASCADE (WebLLM 3B, WebLLM 1.5B,
+   ONNX 1.5B on WASM, ONNX 0.5B on WASM): any failure steps down
+   automatically, status shows in one line that updates in place,
+   and messages sent while loading are queued and answered by
+   whichever tier lands. No terminal could-not-load state exists,
+   and no scripted answer exists anywhere in this file. */
 (function(){
 "use strict";
 
@@ -318,13 +322,41 @@ Conversation.prototype.priorReplies = function(){
     .map(function(m){ return m.content; });
 };
 
+/* ---------- engine cascade (pure data + status text) ----------
+   Jacob's standing rule: he should NEVER be unable to answer. The
+   loader is a cascade — any failure or timeout steps DOWN to a
+   lighter brain automatically; every tier runs the same brain prompt
+   and the same RepetitionGuard. There is no terminal "could not
+   load" state. */
+var ENGINE_TIERS = [
+  { kind: "webllm", model: "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+    approx: "~1.75 GB, WebGPU", timeoutMs: 420000 },
+  { kind: "webllm", model: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+    approx: "~0.9 GB, WebGPU", timeoutMs: 300000 },
+  { kind: "onnx", model: "onnx-community/Qwen2.5-1.5B-Instruct",
+    dtype: "q4", approx: "~1.0 GB, WASM/CPU", timeoutMs: 420000 },
+  { kind: "onnx", model: "onnx-community/Qwen2.5-0.5B-Instruct",
+    dtype: "q4", approx: "~0.35 GB, WASM/CPU", timeoutMs: 300000 }
+];
+function tierStatusText(idx, pct){
+  var p = (pct != null && pct > 0) ? " — " + pct + "%" : "";
+  var base = [
+    "Waking the big brain" + p + " (one-time download; it stays on this device).",
+    "That brain was too heavy for this device — fetching a lighter one, same mouth" + p + ".",
+    "No graphics brain in this browser — switching to the slow-cooked brain" + p + ".",
+    "Down to the pocket brain — small, stubborn, still me" + p + "."
+  ];
+  return base[idx] || base[0];
+}
+
 /* ---------- unit-test export (node); inert in the browser ---------- */
 if (typeof module !== "undefined" && module.exports){
   module.exports = {
     splitSentences: splitSentences, normalizeText: normalizeText,
     hasProfanity: hasProfanity, MemoryStore: MemoryStore,
     PersonalityProfile: PersonalityProfile,
-    RepetitionGuard: RepetitionGuard, Conversation: Conversation
+    RepetitionGuard: RepetitionGuard, Conversation: Conversation,
+    ENGINE_TIERS: ENGINE_TIERS, tierStatusText: tierStatusText
   };
 }
 if (typeof document === "undefined") return;
@@ -434,7 +466,7 @@ function addMsg(who, text, cls){
 }
 
 addMsg('Daddy Nietzsche',
-  'Ask me anything. First open downloads my brain once (it stays on this device after that), then we talk.',
+  'Ask me anything. My brain downloads once and stays on this device — and if this browser cannot lift the big one, I take a lighter one. Same mouth.',
   'bot');
 
 /* ---------- quill writing reveal ----------
@@ -528,15 +560,22 @@ function revealReply(p, fullText){
   p.parentNode.addEventListener('click', function(){ finish(); });
 }
 
-/* ---------- in-browser neural network (WebLLM) ----------
-   The ONLY answering path. No scripted fallback exists: if the model
-   cannot run here, the widget says exactly that. */
-var DN_MODEL = "Qwen2.5-3B-Instruct-q4f16_1-MLC";
+/* ---------- in-browser neural network — the cascade ----------
+   Four tiers (ENGINE_TIERS), one rule: he answers. A tier that fails
+   or times out steps down to the next; the current tier is retried
+   once on a transient failure first. The same brain prompt and the
+   same RepetitionGuard drive every tier. Status lives in ONE line
+   that updates in place (setStatus) — never a bubble per message.
+   Messages sent while a brain is still loading are QUEUED and
+   answered, in order, by whichever tier lands. There is no terminal
+   failure state: if every tier fails, the status line says he is
+   still reaching, and the next message restarts the cascade. */
 var memory = new MemoryStore();
 var conv = new Conversation(memory);
 var guard = new RepetitionGuard();
 var mode = null;
-var llmEngine = null, llmState = "idle", llmWaiters = [];
+var llmEngine = null, llmState = "idle";   /* idle|loading|ready|failed */
+var pendingQueue = [];
 
 /* Sampling regime — mirrors the tested harness configuration
    (training/daddy/runner.py). The guard escalates repetition_penalty
@@ -570,37 +609,136 @@ function loadLib(cb){
     else if (tries > 100){ clearInterval(iv); cb(false); }
   }, 200);
 }
-function flushWaiters(ok){
-  var ws = llmWaiters; llmWaiters = [];
-  ws.forEach(function(w){ w.done(ok); });
+/* The single live status line: created once, updated in place,
+   removed when a brain lands. Status text is never a chat bubble and
+   never repeats per message. */
+var statusEl = null;
+function setStatus(text){
+  if (!text){
+    if (statusEl && statusEl.parentNode) statusEl.parentNode.removeChild(statusEl);
+    statusEl = null;
+    return;
+  }
+  if (!statusEl) statusEl = addMsg('Daddy Nietzsche', text, 'bot');
+  else statusEl.querySelector('p').textContent = text;
+  log.scrollTop = log.scrollHeight;
 }
-function ensureEngine(statusCb, done){
-  if (llmState === "ready") return done(true);
-  llmWaiters.push({ statusCb: statusCb, done: done });
-  if (llmState === "loading") return;
-  if (llmState === "failed") { flushWaiters(false); return; }
-  llmState = "loading";
-  loadBrainFile(function(okBrain){
-    if (!okBrain){ llmState = "failed"; flushWaiters(false); return; }
-    loadLib(function(okLib){
-      if (!okLib || !navigator.gpu){ llmState = "failed"; flushWaiters(false); return; }
-      window.DaddyLLM.CreateMLCEngine(DN_MODEL, {
-        initProgressCallback: function(p){
-          var pct = Math.round((p.progress || 0) * 100);
-          llmWaiters.forEach(function(w){ if (w.statusCb) w.statusCb(pct); });
-        }
-      }).then(function(engine){
-        llmEngine = engine; llmState = "ready"; flushWaiters(true);
-      }).catch(function(){
-        llmState = "failed"; flushWaiters(false);
+
+function loadTransformersLib(){
+  if (window.DaddyTF) return Promise.resolve(window.DaddyTF);
+  return import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/dist/transformers.min.js')
+    .then(function(m){
+      m.env.allowLocalModels = false;
+      window.DaddyTF = m;
+      return m;
+    });
+}
+
+/* Wrap a Transformers.js text-generation pipeline in the same
+   chat.completions shape WebLLM exposes, so generateOnce, the guard,
+   and the queue never know which tier is talking. Stop strings are
+   honored by truncation (ONNX generation has no stop list). */
+function makeOnnxEngine(pipe){
+  return { chat: { completions: { create: function(opts){
+    var prompt = pipe.tokenizer.apply_chat_template(opts.messages, {
+      tokenize: false, add_generation_prompt: true });
+    return pipe(prompt, {
+      max_new_tokens: opts.max_tokens || 220,
+      do_sample: true,
+      temperature: opts.temperature,
+      top_p: opts.top_p,
+      repetition_penalty: opts.repetition_penalty,
+      return_full_text: false
+    }).then(function(out){
+      var txt = (out && out[0] && out[0].generated_text) || "";
+      (opts.stop || []).forEach(function(s){
+        var i = txt.indexOf(s);
+        if (i >= 0) txt = txt.slice(0, i);
+      });
+      return { choices: [{ message: { content: txt } }] };
+    });
+  } } } };
+}
+
+function loadTierEngine(tier, progressCb){
+  if (tier.kind === "webllm"){
+    return new Promise(function(resolve, reject){
+      loadLib(function(ok){
+        if (!ok) return reject(new Error("webllm lib failed"));
+        window.DaddyLLM.CreateMLCEngine(tier.model, {
+          initProgressCallback: function(p){
+            progressCb(Math.round((p.progress || 0) * 100));
+          }
+        }).then(resolve).catch(reject);
       });
     });
+  }
+  return loadTransformersLib().then(function(tf){
+    return tf.pipeline('text-generation', tier.model, {
+      dtype: tier.dtype, device: 'wasm',
+      progress_callback: function(p){
+        if (p && p.status === 'progress' && p.progress != null)
+          progressCb(Math.round(p.progress));
+      }
+    });
+  }).then(function(pipe){ return makeOnnxEngine(pipe); });
+}
+
+function ensureEngine(){
+  if (llmState === "ready" || llmState === "loading") return;
+  llmState = "loading";
+  loadBrainFile(function(okBrain){
+    if (!okBrain){
+      llmState = "failed";
+      setStatus("The brain scroll itself did not load — check the connection; I keep reaching for it.");
+      return;
+    }
+    tryTier(0, 0);
   });
 }
 
-var UNAVAILABLE = "My brain could not load in this browser, so I cannot actually answer right now. " +
-  "I run on a neural network that needs WebGPU — a current Chrome or Edge on a desktop or recent phone loads me fine. " +
-  "I would rather tell you that straight than fake an answer with a script.";
+function tryTier(idx, attemptNo){
+  if (idx >= ENGINE_TIERS.length){
+    llmState = "failed";
+    setStatus("Every door fought back — this device or connection is stubborn. Send that again and I run the whole staircase once more.");
+    return;
+  }
+  var tier = ENGINE_TIERS[idx];
+  if (tier.kind === "webllm" && !navigator.gpu){ tryTier(idx + 1, 0); return; }
+  setStatus(tierStatusText(idx, 0));
+  var settled = false;
+  var timer = setTimeout(function(){
+    if (!settled){ settled = true; stepDown(idx, attemptNo); }
+  }, tier.timeoutMs);
+  loadTierEngine(tier, function(pct){
+    if (!settled) setStatus(tierStatusText(idx, pct));
+  }).then(function(engine){
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    llmEngine = engine; llmState = "ready";
+    setStatus(null);
+    drainQueue();
+  }).catch(function(){
+    if (settled) return;
+    settled = true; clearTimeout(timer);
+    stepDown(idx, attemptNo);
+  });
+}
+
+/* One retry on the current tier (transient network failure), then
+   step down. */
+function stepDown(idx, attemptNo){
+  if (attemptNo < 1) tryTier(idx, attemptNo + 1);
+  else tryTier(idx + 1, 0);
+}
+
+/* Queued messages are answered in order once a brain lands. */
+function drainQueue(){
+  if (llmState !== "ready") return;
+  var text = pendingQueue.shift();
+  if (text == null) return;
+  answerNow(text, function(){ drainQueue(); });
+}
 
 var longAsk = /\b(explain|in detail|tell me more|story|rant|essay|describe|elaborate)\b/i;
 
@@ -651,28 +789,47 @@ function generateGuarded(msgs, text, prior, show){
   tryOnce();
 }
 
+function answerNow(text, doneCb){
+  var t = addMsg('Daddy Nietzsche', 'Thinking…', 'bot');
+  var modeLine = (mode && window.DN_BRAIN.modes[mode]) || null;
+  var msgs = conv.buildMessages(window.DN_BRAIN.system, modeLine);
+  var prior = conv.priorReplies();
+  generateGuarded(msgs, text, prior, function(reply){
+    if (!reply){
+      /* one fresh pass before giving the turn back — an empty reply
+         is never displayed and never replaced with a canned line */
+      generateGuarded(msgs, text, prior, function(reply2){
+        if (!reply2){
+          if (t.parentNode) t.parentNode.removeChild(t);
+          setStatus("The pipes hiccuped on that one — say it again and I will answer it.");
+          if (doneCb) doneCb();
+          return;
+        }
+        finishReply(reply2);
+      });
+      return;
+    }
+    finishReply(reply);
+  });
+  function finishReply(reply){
+    revealReply(t.querySelector('p'), reply);
+    log.scrollTop = log.scrollHeight;
+    conv.addAssistant(reply);
+    if (doneCb) doneCb();
+  }
+}
+
 function ask(text, displayText){
   addMsg('You', displayText || text, 'user');
   conv.addUser(text);
-  var t = addMsg('Daddy Nietzsche', 'Thinking. The pipes are deciding how much of the truth you get...', 'bot');
-  ensureEngine(function(pct){
-    t.querySelector('p').textContent = 'Daddy Nietzsche is downloading his brain (one-time, then it stays on this device): ' + pct + '%';
-  }, function(ok){
-    if (!ok || !llmEngine){
-      revealReply(t.querySelector('p'), UNAVAILABLE);
-      log.scrollTop = log.scrollHeight;
-      return;
-    }
-    var modeLine = (mode && window.DN_BRAIN.modes[mode]) || null;
-    var msgs = conv.buildMessages(window.DN_BRAIN.system, modeLine);
-    var prior = conv.priorReplies();
-    generateGuarded(msgs, text, prior, function(reply){
-      if (!reply) reply = UNAVAILABLE;
-      revealReply(t.querySelector('p'), reply);
-      log.scrollTop = log.scrollHeight;
-      conv.addAssistant(reply);
-    });
-  });
+  if (llmState !== "ready"){
+    /* still loading (or stepping down): queue it — the message is
+       answered by whichever tier lands, never met with a notice */
+    pendingQueue.push(text);
+    ensureEngine();
+    return;
+  }
+  answerNow(text, null);
 }
 
 var MODE_LABELS = { campaign: "Campaign pitch", philosophy: "Philosophy", toilet: "Toilet joke", congress: "Roast Congress", discordian: "Go Discordian" };
