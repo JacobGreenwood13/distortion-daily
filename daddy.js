@@ -328,10 +328,14 @@ function compose(raw, modeBit){
     if (people[i].k.test(q)) return people[i].b + " " + bitFor(q, t);
   }
 
-  if (/fart/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)){
+  if (/(fart|crap|shit himself|shit herself|shit themselves|poop himself|poop herself)/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)){
     beat1 = "Easy. " + senators[Math.floor(Math.random()*senators.length)] + ", and it is not close: " + fartReasons[Math.floor(Math.random()*fartReasons.length)] + ".";
     beat2 = "He would do it during the quorum call so it enters the Congressional Record. History demands documentation.";
     return beat1 + " " + beat2;
+  }
+  if (/^which senator/.test(q)){
+    beat1 = "Easy. " + senators[Math.floor(Math.random()*senators.length)] + ", and it is not close: " + fartReasons[Math.floor(Math.random()*fartReasons.length)] + ".";
+    return beat1 + " " + bitFor(q, ['congress']);
   }
   if (/fart/.test(q)){ beat1 = "A fart question. Finally, a constituent who speaks his native tongue."; return beat1 + " " + bitFor(q, ['toilet']); }
 
