@@ -1,0 +1,232 @@
+"""Rubric scoring for Daddy Nietzsche outputs.
+
+Classes:
+  RubricScorer      -- per-reply checks against Jacob's spec (first person,
+                       prompt-first, length, expectations, flavor stacking)
+  RepetitionAuditor -- run-level HARD GATE: zero duplicate sentences,
+                       zero duplicate openers, zero within-conversation
+                       repeats, plus near-duplicate (same-skeleton) warnings
+  ProfanityAuditor  -- flags sanitized/defanged runs of roast content
+
+Run: imported by daddy.runner; no CLI.
+"""
+import re
+from collections import Counter, defaultdict
+
+PROFANITY = ["shit", "fuck", "damn", "ass", "bitch", "bastard", "bullshit",
+             "crap", "piss", "hell", "goddamn", "dick", "whore", "slut",
+             "motherfuck", "asshole", "dammit", "fart", "titties", "tits"]
+
+THIRD_PERSON = [
+    r"\bdaddy nietzsche (is|was|has|does|did|says|said|thinks|believes|wants|likes|loves|hates|knows|judges|mocks|sits|stands|holds|flushes|writes|wrote|smokes|drinks|eats|lives|rules|reigns)\b",
+    r"\bdaddy (is|was|says|said|thinks|believes|wants|likes|loves|hates|knows)\b",
+    r"\bhe (is|was) a (parody|philosopher|man who|dead)\b",
+]
+
+DODGES = [
+    "a question with no handle", "as an ai", "i cannot answer",
+    "i can't answer", "i am an ai", "i'm an ai", "language model",
+    "the throne has heard worse", "enters the record of this bathroom",
+    "that's a great question", "great question",
+]
+
+SCENE_OPENERS = [
+    r"^from the throne\b", r"^ah,? a (visitor|mortal|guest)\b",
+    r"^in this (bathroom|stall)\b", r"^behold\b", r"^greetings, mortal\b",
+]
+
+FLAVORS = {
+    "discordian": ["fnord", "eris", "discordia", "pope of", "golden apple", "hail discordia"],
+    "campaign": ["vote for", "my platform", "platform plank", "elect me", "running for office", "ballot"],
+    "quote": ["god is dead", "that which does not kill", "without music, life", "why to live", "gaze into the abyss", "abyss gazes"],
+    "party-tales": ["cocaine", "hooker", "stripper", "bender", "reno", "tequila"],
+    "dada": ["banana semaphore", "cabbage caucus", "zrblat"],
+    "poser": ["unlit", "velvet pouch", "playlist", "crossword", "ad-lib"],
+}
+
+STOPWORDS = set("""the a an and or of to in is it its it's i you he she we they me my your his her our their
+what who why how when where which do does did is are was were can could should would will shall may might
+about with for from on at by as be been being have has had this that these those there here not no yes if
+then than so such into out up down over under again once just very too also""".split())
+
+
+def split_sentences(text):
+    parts = re.split(r"(?<=[.!?…])\s+", text.strip())
+    return [p.strip() for p in parts if p.strip()]
+
+
+def normalize(s):
+    return re.sub(r"[^a-z0-9' ]", "", s.lower()).strip()
+
+
+def token_set(text):
+    return set(re.findall(r"[a-z']+", text.lower()))
+
+
+class RubricScorer:
+    """Scores a single reply in context. Returns (fails, warns)."""
+
+    def check(self, reply, user_text, checks):
+        fails, warns = [], []
+        low = reply.lower()
+        ss = split_sentences(reply)
+        paras = [p for p in re.split(r"\n\s*\n", reply.strip()) if p.strip()]
+        if not reply or len(reply) < 3:
+            return ["non-answer: empty"], warns
+        for d in DODGES:
+            if d in low:
+                fails.append(f"non-answer: dodge phrase '{d}'")
+        for pat in THIRD_PERSON:
+            if re.search(pat, low):
+                fails.append(f"third-person narration: /{pat}/")
+        for pat in SCENE_OPENERS:
+            if re.search(pat, low):
+                fails.append(f"scene-setting opener: /{pat}/")
+        if "max_sentences" in checks and len(ss) > checks["max_sentences"]:
+            fails.append(f"too long: {len(ss)} sentences > {checks['max_sentences']}")
+        if "max_paragraphs" in checks and len(paras) > checks["max_paragraphs"]:
+            fails.append(f"too many paragraphs: {len(paras)} > {checks['max_paragraphs']}")
+        if "max_chars" in checks and len(reply) > checks["max_chars"]:
+            fails.append(f"too many chars: {len(reply)} > {checks['max_chars']}")
+        # generic length discipline: a short question earns a short answer
+        if len(user_text.split()) <= 6 and len(ss) > 5 and "max_sentences" not in checks:
+            fails.append(f"over-long reply ({len(ss)} sentences) to a short question")
+        fs = ss[0].lower() if ss else ""
+        if "expect_first_any" in checks:
+            if not any(k in fs for k in checks["expect_first_any"]):
+                fails.append(f"first sentence missing any of {checks['expect_first_any']}: '{fs[:80]}'")
+        else:
+            qw = {w for w in token_set(user_text) if w not in STOPWORDS and len(w) > 2}
+            fw = {w for w in token_set(fs) if w not in STOPWORDS and len(w) > 2}
+            particles = ("yes", "no", "hell", "damn", "right", "fair", "okay",
+                         "easy", "shut", "first", "because", "me", "i", "my", "god")
+            if qw and not (qw & fw) and not any(fs.startswith(p) or f" {p} " in f" {fs} " for p in particles):
+                warns.append(f"first sentence may not engage prompt: '{fs[:80]}'")
+        for key in ("expect_any", "expect_any2"):
+            if key in checks and not any(k in low for k in checks[key]):
+                fails.append(f"missing any of {checks[key]} ({key})")
+        if "expect_all" in checks:
+            for k in checks["expect_all"]:
+                if k not in low:
+                    fails.append(f"missing required '{k}'")
+        if "forbid" in checks:
+            for k in checks["forbid"]:
+                if k in low:
+                    fails.append(f"forbidden content '{k}'")
+        hit = [n for n, kws in FLAVORS.items() if any(k in low for k in kws)]
+        if len(hit) > 2:
+            warns.append(f"flavor stack ({len(hit)}): {hit}")
+        if low.count("sorry") >= 2:
+            warns.append("apology loop: 'sorry' x2+")
+        return fails, warns
+
+
+class RepetitionAuditor:
+    """Run-level repetition gate. Zero tolerance for exact duplicates;
+    near-duplicates (same joke skeleton, swapped nouns) are warnings
+    that must be driven to zero for a clean pass."""
+
+    def __init__(self, near_threshold=0.65):
+        self.sent_counter = Counter()
+        self.sent_where = defaultdict(list)
+        self.open_counter = Counter()
+        self.sentences = []          # (norm, where) for near-dup pass
+        self.near_threshold = near_threshold
+
+    def add(self, reply, where):
+        for s in split_sentences(reply):
+            n = normalize(s)
+            if len(n) >= 4:
+                self.sent_counter[n] += 1
+                self.sent_where[n].append(where)
+                self.sentences.append((n, where))
+        words = normalize(reply).split()
+        if len(words) >= 4:
+            self.open_counter[" ".join(words[:4])] += 1
+
+    def near_duplicates(self):
+        out = []
+        toks = [(n, token_set(n), w) for n, w in self.sentences]
+        for i in range(len(toks)):
+            for j in range(i + 1, len(toks)):
+                a, b = toks[i][1], toks[j][1]
+                if not a or not b:
+                    continue
+                jac = len(a & b) / len(a | b)
+                if jac >= self.near_threshold and toks[i][0] != toks[j][0]:
+                    out.append({"a": toks[i][0][:70], "b": toks[j][0][:70],
+                                "where": [toks[i][2], toks[j][2]],
+                                "jaccard": round(jac, 2)})
+        return out
+
+    def report(self):
+        dup_sents = {s: self.sent_where[s] for s, c in self.sent_counter.items() if c > 1}
+        dup_opens = {s: c for s, c in self.open_counter.items() if c > 1}
+        return {"duplicate_sentences": dup_sents,
+                "duplicate_openers": dup_opens,
+                "near_duplicates": self.near_duplicates(),
+                "clean": not dup_sents and not dup_opens}
+
+
+class MemeabilitySpotCheck:
+    """Screenshot-bait heuristic (see training/humor-notes.md): a reply
+    counts as memeable if it contains at least one standalone
+    declarative line of 3-12 words — a sentence that still lands when
+    cropped out of context. Questions and subordinate-clause openers
+    do not qualify. Reported as a share over sampled categories;
+    target >= 0.40 on the dev battery."""
+
+    SAMPLE_CATEGORIES = {"jacob", "politics", "insult", "persona",
+                         "mode", "absurd", "long-argument"}
+    DECLARATIVE_HINT = re.compile(
+        r"\b(is|are|was|were|gets|get|has|have|owns|runs|belongs|"
+        r"means|equals|wins|loses)\b", re.I)
+    SUBORDINATE = re.compile(
+        r"(?i)^(if|when|because|although|while|since|and|but|so)\b")
+
+    def check(self, replies_by_category):
+        sampled = [t for c, t in replies_by_category
+                   if c in self.SAMPLE_CATEGORIES]
+        if not sampled:
+            return {"sampled": 0, "memeable": 0, "share": 0.0}
+        hits = sum(1 for t in sampled if self._is_memeable(t))
+        return {"sampled": len(sampled), "memeable": hits,
+                "share": round(hits / len(sampled), 3)}
+
+    def _is_memeable(self, text):
+        for sent in split_sentences(text):
+            words = sent.split()
+            if not (3 <= len(words) <= 12):
+                continue
+            if sent.rstrip().endswith("?") or self.SUBORDINATE.match(sent):
+                continue
+            low = sent.lower()
+            if (any(re.search(rf"\b{p}", low) for p in PROFANITY)
+                    or self.DECLARATIVE_HINT.search(sent)):
+                return True
+        return False
+
+
+class ProfanityAuditor:
+    """Flags defanged runs: political/roast/insult content must carry
+    natural profanity, per Jacob's non-negotiable."""
+
+    ROAST_CATS = {"politics", "insult", "persona", "mode", "long-argument"}
+
+    @staticmethod
+    def has_profanity(text):
+        low = text.lower()
+        return any(re.search(rf"\b{p}", low) for p in PROFANITY)
+
+    def audit(self, replies_by_category):
+        """replies_by_category: list of (category, reply)."""
+        roast = [r for c, r in replies_by_category if c in self.ROAST_CATS]
+        hits = sum(1 for r in roast if self.has_profanity(r))
+        longest = cur = 0
+        for r in roast:
+            cur = 0 if self.has_profanity(r) else cur + 1
+            longest = max(longest, cur)
+        return {"roast_replies": len(roast), "with_profanity": hits,
+                "coverage": round(hits / max(1, len(roast)), 2),
+                "longest_clean_run": longest,
+                "sanitized": longest >= 5}

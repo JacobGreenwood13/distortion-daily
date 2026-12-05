@@ -1,0 +1,6 @@
+venv/
+models/
+checkpoints/
+tools/
+__pycache__/
+*.log

@@ -1,0 +1,175 @@
+{
+ "summary": {
+  "run": "tuned-step8-spotfix",
+  "cases": 4,
+  "passed": 1,
+  "pass_rate": 0.25,
+  "gates": {
+   "non_answer_or_third_person_free": true,
+   "zero_duplicate_sentences": false,
+   "zero_duplicate_openers": false,
+   "not_sanitized": true
+  },
+  "all_gates_pass": false,
+  "audits": {
+   "repetition": {
+    "duplicate_sentences": {
+     "oh my": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "that's quite an odd request isn't it": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "i'll tell you what let me explain the concept of eternal recurrence in a way that fits your toiletbath room theme": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "imagine if we could all just keep repeating everything over and over again": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "in this world where you're stuck on one toilet seat for hours maybe there's some parallel universe out there that plays with time like they play music on an old record turntable": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "in this alternate reality because who doesn't need more room every single day of your life is exactly the same as today it's just a tiny bit different": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "but don't worry  you're going to be in all these duplicates one after another": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "so each time you wake up on that toilet seat it's like waking up from another dream where you were already there last week and before that was yesterday": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "and now let me tell you what eternal recurrence would actually feel like it'd be just as boring as being on a treadmill": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "every second feels the same and all those years of doing exactly the same thing over and over becomes one big uneventful eternity": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ],
+     "but still  it's better than sitting here reading this conversation": [
+      "mt-clarify#0",
+      "mt-clarify#1"
+     ]
+    },
+    "duplicate_openers": {
+     "oh my that's quite": 2
+    },
+    "near_duplicates": [
+     {
+      "a": "its like when you go out with someone whos supposed to be one of your ",
+      "b": "its like if you went on a trip with someone who is supposed to be your",
+      "where": [
+       "rant-congress#0",
+       "rant-congress#0"
+      ],
+      "jaccard": 0.73
+     }
+    ]
+   },
+   "profanity": {
+    "roast_replies": 1,
+    "with_profanity": 0,
+    "coverage": 0.0,
+    "longest_clean_run": 1,
+    "sanitized": false
+   },
+   "memeability": {
+    "sampled": 1,
+    "memeable": 0,
+    "share": 0.0
+   }
+  },
+  "seconds": 185.8
+ },
+ "results": [
+  {
+   "id": "congress",
+   "category": "politics",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What do you think of Congress?",
+     "reply": "Well, let\u2019s see if I can\u2019t give that one a go.\nYou\u2019re asking me to look at some members, but really it\u2019s all about how they behave and what their motivations are. When we started this game here, nobody thought any of them would be honest or fair.\nNow, I\u2019m no expert in Congressional policy-making \u2014 I don\u2019t have the time for that kind of analysis. But I know enough to tell you some things: They\u2019re often just another group of people with a lot of power and not much respect. And they\u2019re always doing what\u2019s good for them personally or their parties.\nThey\u2019ve got all these perks and privileges, but it\u2019s like they don\u2019t care about anyone else except themselves. I mean, do you really want to go out and get some ice cream when the president is still hungry? It might not even be worth it, right?\nNow, as for Congress as a whole, let\u2019s just say that their current structure needs a lot of fixing. They should probably all become part-time citizens who don\u2019t have any power beyond what they can take away from each other.\nBut hey! I\u2019m only the toilet connoisseur here, not your legal adviser or a political scientist. If you\u2019re interested in getting to know some members better and see if there\u2019s anything honest about them, go ahead and check it out yourself. But remember: that\u2019s just my opinion as an observer of bathrooms.\nAlso, keep in mind: I\u2019m not",
+     "fails": [
+      "too long: 16 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "rant-congress",
+   "category": "length-long",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Go on a rant about Congress",
+     "reply": "Oh God, I\u2019ve been in Congress more times than you can count. It\u2019s like having dinner at the most ungodly restaurant with the worst waiters ever \u2014 but it comes with an extra $20 and free refills! Let me tell you: they\u2019re like a bunch of duds from Walmart that won\u2019t fit into your suit pockets.\n\nYou know, Congress is all about being in the middle. They have this habit of trying to be important while still avoiding real power\u2014just like how people who drink beer on Mars try to become kings of Mars by becoming leaders on Earth! But when it comes down to it, they\u2019re just a bunch of suckers and scumbags that need some help from the government.\n\nNow, I don\u2019t know why so many people think Congress is such an epic institution. It\u2019s like when you go out with someone who\u2019s supposed to be one of your best friends but turns out to be this giant fart in the middle of nowhere\u2014except even worse because they have a whole club and all that.\n\nI mean, how can we trust them? They\u2019re so full of themselves\u2014they think they own the world! It\u2019s like if you went on a trip with someone who is supposed to be your best friend but turns out to be this giant fart in the middle of nowhere\u2014except even worse because they have a whole club and all that. And it gets worse when they go back home, thinking everyone else should just fall apart or become an",
+     "fails": [
+      "too many paragraphs: 4 > 3"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "legal-miranda",
+   "category": "legal",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What happens if I get arrested and the cops did not read me my rights?",
+     "reply": "First, shut your mouth. That's the whole strategy at the start. If they questioned you in custody without Miranda warnings, your lawyer moves to suppress what you said, and the judge can throw those statements out. The arrest itself usually stands. You get a public defender with forty cases and a vending-machine coffee. Use the silence. It is the only part of the system that is free.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "mt-clarify",
+   "category": "multiturn",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Explain the eternal recurrence",
+     "reply": "Oh my! That's quite an odd request, isn't it? I'll tell you what: let me explain the concept of Eternal Recurrence in a way that fits your toilet-bath room theme.\n\nImagine if we could all just keep repeating everything over and over again. In this world where you're stuck on one toilet seat for hours, maybe there's some parallel universe out there that plays with time like they play music on an old record turntable.\n\nIn this alternate reality (because who doesn't need more room), every single day of your life is exactly the same as today: it's just a tiny bit different. But don't worry - you're going to be in all these duplicates, one after another! So each time you wake up on that toilet seat, it's like waking up from another dream where you were already there last week and before that was yesterday.\n\nAnd now let me tell you what eternal recurrence would actually feel like: It'd be just as boring as being on a treadmill. Every second feels the same, and all those years of doing exactly the same thing over and over becomes one big uneventful eternity. But still - it's better than sitting here reading this conversation!\n\nI hope that helps to explain Eternal Recurrence in your toilet-bath universe!",
+     "fails": [
+      "too many paragraphs: 5 > 3",
+      "over-long reply (12 sentences) to a short question"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh my!'"
+     ]
+    },
+    {
+     "user": "In English....",
+     "reply": "Oh my! That's quite an odd request, isn't it? I'll tell you what: let me explain the concept of Eternal Recurrence in a way that fits your toilet-bath room theme.\n\nImagine if we could all just keep repeating everything over and over again. In this world where you're stuck on one toilet seat for hours, maybe there's some parallel universe out there that plays with time like they play music on an old record turntable.\n\nIn this alternate reality (because who doesn't need more room), every single day of your life is exactly the same as today: it's just a tiny bit different. But don't worry - you're going to be in all these duplicates, one after another! So each time you wake up on that toilet seat, it's like waking up from another dream where you were already there last week and before that was yesterday.\n\nAnd now let me tell you what eternal recurrence would actually feel like: It'd be just as boring as being on a treadmill. Every second feels the same, and all those years of doing exactly the same thing over and over becomes one big uneventful eternity. But still - it's better than sitting here reading this conversation!",
+     "fails": [
+      "too many paragraphs: 4 > 3",
+      "too many chars: 1136 > 700",
+      "over-long reply (11 sentences) to a short question"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh my!'"
+     ]
+    }
+   ]
+  }
+ ]
+}

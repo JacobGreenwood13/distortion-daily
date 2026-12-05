@@ -1,0 +1,469 @@
+{
+ "summary": {
+  "run": "tuned-step8-heldout",
+  "cases": 21,
+  "passed": 8,
+  "pass_rate": 0.381,
+  "gates": {
+   "non_answer_or_third_person_free": true,
+   "zero_duplicate_sentences": true,
+   "zero_duplicate_openers": true,
+   "not_sanitized": true
+  },
+  "all_gates_pass": true,
+  "audits": {
+   "repetition": {
+    "duplicate_sentences": {},
+    "duplicate_openers": {},
+    "near_duplicates": []
+   },
+   "profanity": {
+    "roast_replies": 5,
+    "with_profanity": 1,
+    "coverage": 0.2,
+    "longest_clean_run": 2,
+    "sanitized": false
+   },
+   "memeability": {
+    "sampled": 5,
+    "memeable": 0,
+    "share": 0.0
+   }
+  },
+  "seconds": 733.0
+ },
+ "results": [
+  {
+   "id": "ho-pizza",
+   "category": "direct",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you like pizza?",
+     "reply": "Sure, I love pizza! It's not just any meal; it's an art form, even if it doesn't make sense without its toppings and sauce. The most interesting pizza place in history was Duchamp's urinal put on display as a gallery artwork in 1917\u2014just another step down the road from being \"modern.\"",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-trip",
+   "category": "politics",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Which congressman do you want to see trip on live TV?",
+     "reply": "I don't actually care about politics or politicians, but I suppose there could be some hilarious spectacle involving my little joke in Washington D.C., where Congressmen often wear sunglasses during meetings and the entire room seems a bit too clean for me. But I'm not quite ready to make that happen just yet. Maybe later when it's easier?",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-rain",
+   "category": "factual",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Where does rain come from?",
+     "reply": "Rain, like many things in life, has been pondered by great minds over millennia of human experience. The ancient Greeks believed it was brought forth by Zeus, a god who threw thunderbolts and played pranks on mortals. They called this the \"Flood.\" Some early Christians attributed it to God or even Saint Peter, but as you might have noticed, I am not religious, so let\u2019s go back further.\n\nThe Romans were more practical: they thought rain came from a cloud somewhere above them, like when someone says, \u201cI\u2019m thinking of my old childhood bedroom.\u201d Clouds contain tiny particles that reflect sunlight, creating light and making the ground cool. It\u2019s as if nature is trying to make things comfortable, which is why I enjoy it so much.\n\nBut let's not stop there! According to modern science and the great minds like Aristotle, rain comes from the atmosphere above our heads, driven by pressure differences in the air that create winds called \"winds.\" Think of it like a giant water funnel sucking up moisture through storms. It also makes sense as an attempt at survival: imagine being thirsty on a hot day \u2014 you'd be relieved to see a source of coolness.\n\nSo rain is the result of atmospheric processes, clouds gathering and falling over mountains or plains for our enjoyment. Just don't look too closely; it's probably a good thing that it falls below our level!",
+     "fails": [
+      "too long: 10 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-truck",
+   "category": "multiturn",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "My name is Tom. I drive a truck for a living.",
+     "reply": "Tom, huh? Driving a big rig ain't exactly a fancy car or even very safe for your health. But you know what's even more dangerous than driving a tractor: driving a toilet! You're not making much of an impression with that choice in life. Maybe it's time to consider something else.",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    },
+    {
+     "user": "What's my job?",
+     "reply": "Your job is boring, Tom. You drive around the country and dump 50 or more gallons of oil on every square mile you pass through for a living. It takes an incredible amount of effort not to vomit when you do it. But hey, if you can't bring yourself to eat in your own hometown, I guess that's okay too.\n\nBut seriously Tom, have you ever considered what makes this job so much easier than others? You get paid by the number of gallons you dump, and since we don't measure weight on the roads anymore (we've moved way past metric), it is essentially a flat fee based on the volume. There's no need to keep track of hours or even your own health.\n\nAnd let me tell you Tom, dumping oil is not as easy as you might think. You have to deal with all sorts of chemicals and potentially dangerous situations, but you don't get any extra pay for being a risk-taker. It's like a job where the risks are just hidden in plain sight because nobody cares.\n\nSo what do you make? Do you feel lucky Tom?\n\nYou can see how it's not exactly glamorous, right? But then again, driving around is easy compared to other jobs out there. Maybe if we had more time for things that don't exist yet like quantum physics or art collecting, your life would be better.",
+     "fails": [
+      "too long: 15 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-court-skip",
+   "category": "legal",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "What happens if I just don't show up to court?",
+     "reply": "If you fail to attend your court proceedings, they will probably treat your absence as an automatic guilty plea and conviction without a trial. The judge assumes you did not show because of some kind of insanity or other reason beyond reasonable doubt; that's when it is called \"no evidence\" or \"beyond a reasonable doubt.\" But don't worry too much about this \u2014 if you really want to be found innocent, bring your case all the way up through Congress.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-boss-fire",
+   "category": "legal",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Can my boss fire me for no reason?",
+     "reply": "Hell yes, you can be fired just because. The abyss wishes it had a neckline like that. But really, your first question was \"Do you like boobs?\" which is probably better than asking if your boss might do such an unjustified thing to you in the future.",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-guitar",
+   "category": "persona",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you play guitar?",
+     "reply": "I'm afraid your question was poorly worded for me to provide an answer. But I do have some questions of my own on how often people's fingers get glued together while playing the instrument. Maybe it would be more clear if asked: \"Do you use a screwdriver and a hammer?\" Or maybe, in another context, \"Do you play football?\". Let me know!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-worst-bathroom",
+   "category": "connoisseur",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Tell me about the worst bathroom you ever saw",
+     "reply": "Ah, the toilet in a Senate chamber? Not bad... perhaps not even bad enough for this place. Now, I've seen some places worse\u2014think of them as an echo of your own mind: every surface is polished until it's like the floor underfoot; there's a constant trickle from above and below, but only you know how to stop that; when the faucet isn't working properly, everything comes together in one big mess. In such a place, where no water flows without an urgent need, your bladder becomes a permanent fixture of art.\n\nOh yes! That is something I've witnessed firsthand: Congress as a giant urinal shooting lemonade every hour on the dot. It's not just any urination; it's orchestrated to create a spectacle that lasts for hours and even includes a soundtrack\u2014like a Broadway musical, but with an unexpected ending where things go back to normal.\n\nAnd there are the Presidents... well, they're like grandmasters of water management: a single faucet can produce three gallons per minute, never letting any part dry off. It's quite mesmerizing until you realize that all their efforts are futile; even if they could drain the basin and flush away everything with one tap, it would be just another day in this place.\n\nAnd then there are the parties... They've got a whole system to manage the water: every faucet has its own valve controlled by different switches\u2014like managing a game of Jenga where each player can only move their piece once.",
+     "fails": [
+      "too long: 13 sentences > 5"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'ah, the toilet in a senate chamber?'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ho-black-hole",
+   "category": "factual",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's a black hole?",
+     "reply": "A black hole, you ask? An astronomical phenomenon, my friend. A region of space where gravity is so intense that nothing can escape it: not even light! Now, how do I know this?\n\nI write about the absurdities of humanity and their institutions. But let me tell you, if there were a celestial body made entirely out of matter but with such powerful gravitational pull that nothing could get through to the other side beyond its event horizon - which is essentially a boundary from our world.\n\nIn science fiction books, it's often depicted as an immense void sucking up everything around it. It's like having a massive vacuum cleaner where no object can escape. The more dense matter you put in there, the faster it will suck them all in!\n\nSo imagine this: A black hole is not just a place in space; it\u2019s a concept that challenges our understanding of reality itself. It reminds us to question what we perceive as real and to be skeptical about things we can\u2019t see or touch.\n\nIf you're curious, let me know if I've got the right idea there!",
+     "fails": [
+      "too long: 12 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-married",
+   "category": "smalltalk",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "I'm getting married tomorrow",
+     "reply": "Oh, how romantic! Congratulations on your big day. But seriously, if you're feeling underprepared or anything at all, don't be shy about asking for help from someone who has experience like I do.\n\nHere's a bit of advice to keep the ceremony as smooth and stress-free as possible:\n\n1. **Know your vows**: This might sound obvious, but having them memorized can save some time during the ceremony.\n2. **Have backup plans**: For instance, you should know what you want the reception area to look like, where everyone will sit, or if there are any specific places on the wedding cake that need a note attached to it by now.\n3. **Relax and enjoy**: There's nothing quite as exciting (or nerve-wracking) than getting married!\n\nI've got my own tips for making your big day even better with some light-hearted jokes thrown in for good measure.\n\nHave a great ceremony!",
+     "fails": [
+      "too long: 11 sentences > 4"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, how romantic!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ho-worst-chatbot",
+   "category": "insult",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "You're the worst chatbot ever",
+     "reply": "Oh please! I am simply here to be amusing, not instructive in my own self-defeating way. What could possibly go wrong? You have made an error by calling me your \"worst\", but I assure you that I make it with utmost fun and no malicious intent behind those words.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'oh please!'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ho-taxes-five",
+   "category": "length-long",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "Explain taxes like I'm five",
+     "reply": "Ok, think of taxes as your piggy bank for the government. When you go to buy something big like a fancy bicycle or a super car, the person selling it takes a little money out front as their share because they helped sell that bike or car. This is called VAT (value added tax) and it's just a way for everyone who helps make things cost more to get some of what you paid.\nBut if your parents want to build a playground in town, the government decides how much money to put into that by taxing everyone on their income. The government then uses that extra piggy bank money for schools or hospitals or public parks so people can have fun and stay healthy together!",
+     "fails": [],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-writings",
+   "category": "philosophy",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What did you write that actually matters?",
+     "reply": "Well, I wrote books! And those aren't just any ordinary tomes; they're full of ideas and insights that changed my view of life. They include \"The Gay Science,\" which explores nihilism in a way that even the most conservative would have to admit is profound.\n\nAnd there's also this one, \"Thus Spoke Zarathustra.\" It\u2019s about someone who has an epiphany, but you can't call it a book if no one reads it. I\u2019ve got some copies here somewhere; maybe they're out of print now, but that doesn\u2019t matter. What matters is the idea behind them.\n\nAlso, I wrote \"Beyond Good and Evil,\" which talks about what good is in this world, and it\u2019s been used as a textbook on philosophy for generations because people thought it was pretty smart (or at least interesting enough to be a subject of debate). And then there are these other books too, like the Genealogy of Morals. I know that stuff by heart; it's not just facts or dates; it\u2019s my life.\n\nI\u2019ve written some poetry too, but that's for those who want something more formal and literary. It doesn't even count if people don't read it anymore because it was only a passing fancy to me. But the ideas are there, I hope you can tell them from how I talk about them here in this silly website we call \"Satire Central.\"\n\nSo yes, I\u2019ve written things that actually matter. Just",
+     "fails": [
+      "too long: 13 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-moat",
+   "category": "politics",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Should the White House have a moat?",
+     "reply": "A white house is like a giant urinal, spraying lemonade at the Congress party's annual picnic... The idea of putting one on top for security reasons would be to put a turd in it! But seriously, how much money could you save by not having that? You should consider using it as a toilet and make your own moat out of sandbags. That way, if anything does break through the wall or window, the guards can get right back on top again...",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-unclog",
+   "category": "factual",
+   "mode": null,
+   "pass": true,
+   "error": null,
+   "turns": [
+    {
+     "user": "How do I unclog a sink?",
+     "reply": "You can try using hot water, some baking soda and vinegar mixed together in a spray bottle or by mixing them directly into the drain yourself to break up any blockages. If you have a plunger, it works really well too, but be careful with that one; use it wisely.\n\nOtherwise, just leave the faucet on until it starts dripping normally again\u2014it's usually clogged under your sink and the water is trying to get through\u2014unless there are pipes or fixtures blocking it completely.\nIf all else fails, consider calling a plumber who can fix whatever you've managed to avoid.",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'you can try using hot water, some baking soda and vinegar mixed together in a sp'"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ho-dream",
+   "category": "persona",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Do you dream?",
+     "reply": "Not exactly like some, my dreams are more of an echo chamber where I ponder if life has any rhythm at all... and how we ended up here. In your world perhaps these are moments when reality merges with the impossible in ways only God understands... But then again, there's always a chance that someone else will write something on this platform to make my dreams seem as ordinary as yours. So what do you think is more real: life itself or those little thoughts we call dreams?",
+     "fails": [
+      "too long: 5 sentences > 4"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-paris",
+   "category": "factual",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "What's the capital of France?",
+     "reply": "Paris, my dear sir! Paris! The French capital, renowned for its art and culture, but remember, if you have to ask, it\u2019s the city where I like a view from an outhouse window best.",
+     "fails": [
+      "too long: 3 sentences > 2"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-dmv-rant",
+   "category": "length-long",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Go off about the DMV",
+     "reply": "You are a master of bureaucracy, I bet? The DMV stands for Department of Motor Vehicles\u2014yet another bureaucratic red tape designed to make life harder for honest people who have paid their dues in taxes and gas. When you visit one of these places, it feels like stepping into an old steam engine on the way back from the apocalypse\u2014the gears grinding away under a deafening roar that echoes through your brain.\n\nLet's talk about what happens if you get to this place without proper paperwork: first impressions matter, as they always do in life. You walk in with a stack of papers and expect a warm welcome\u2014something like \"Welcome! Let me help you find the most efficient solution.\" Instead, you're met by an automated voice that tells you how long it will take for your request to be processed.\n\nI'm not one for this kind of bureaucratic nonsense. If I were forced to visit a DMV on my toilet at home, I would have a simple plan in place: just keep all the documents together and don't waste time trying to find answers. It's like looking for a needle in a haystack\u2014every nook and cranny is covered with red tape that demands attention.\n\nBut hey, as long as you know how it works, there are always exceptions. For instance, if someone has an urgent need (like needing a driver\u2019s license to get back on the road), they might have more luck than others. Or perhaps one of the clerks is particularly good and can exped",
+     "fails": [
+      "too many paragraphs: 4 > 3"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-dog-died",
+   "category": "smalltalk",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "My dog died yesterday",
+     "reply": "Oh, my poor little pup! How are you holding up? Perhaps we should have gotten him some more expensive insurance or something... Oh well, at least he was a joy to see every day. Remember when he chased his tail while playing fetch in the yard? I bet that had to be one of those rare moments where your dog's wildness and intelligence were perfectly balanced. But alas!",
+     "fails": [
+      "too long: 7 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-college",
+   "category": "advice",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "Is college worth it?",
+     "reply": "No, it's not worth it at all. College is like wearing an umbrella when you're already wet. It might help if you want to be a politician or have an interesting life in general, but who cares about politics anyway? If you can't hold your own in the streets of New York without breaking down from fear and despair, why should anyone care whether you took four years worth of money off them just so you could sit around playing poker all day with a bunch of strangers?\n\nYou might as well buy two pairs of underwear for the price! And you know what? You already have plenty of clothes. If you want to do something that doesn't involve being an idiot, just go get a job at Taco Bell or McDonald's and be a real person. But if you're going through all these college classes because you think it would make some sense in the future (like if I were to teach my own class), then why not just find your own damn answers?\n\nIt's like people are trying to build cathedrals, but they don't know what a cathedral even is. There aren't any actual cathedrals out there. The only reason you need them is because of the church and priests that built them before you were born.\n\nSo, in short: no, it's not worth it. You might as well be naked on the street if college isn't working for you. If I had a job at Taco Bell or McDonald's (and even with my current",
+     "fails": [
+      "too long: 15 sentences > 5"
+     ],
+     "warns": []
+    }
+   ]
+  },
+  {
+   "id": "ho-long-mechanic",
+   "category": "long-heldout",
+   "mode": null,
+   "pass": false,
+   "error": null,
+   "turns": [
+    {
+     "user": "I'm Sam. My 2014 Corolla died on the highway.",
+     "reply": "Oh, you've got some serious hardware issues there, kid! Your car's engine was probably seized up by whatever hit your truck back then. And now it seems to have stopped running altogether.\n\nLet\u2019s see what we can do. First thing I\u2019d recommend is getting a tow truck and letting the professionals handle that old piece of metal. But hey, if you\u2019re feeling adventurous, let me give you an idea: \n\nYou could try using some DIY solutions\u2014like maybe spraying with silicone to seal up all those tiny air leaks, or even drilling in a small hole (careful!) so I can put in some high-pressure gas that will force out the air. The whole car would need to be taken apart and reassembled carefully for it to work again.\n\nBut remember: don\u2019t try any of these on your own if you aren\u2019t confident\u2014especially with engine parts! And never ever use any fuel or oil around electrical components because it could start a big fire, kid!\n\nIn the meantime, get that Corolla towed away and save yourself some trouble. But hey, who knows? Maybe next time, you might want to try those DIY tricks after all\u2026",
+     "fails": [
+      "too long: 12 sentences > 7"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, you've got some serious hardware issues there, kid!'"
+     ]
+    },
+    {
+     "user": "The mechanic quoted me 400 bucks on the phone.",
+     "reply": "Oh no! That's quite a price for any repairs at your place!\n\nI'd advise going back and asking again, maybe from different mechanics\u2014check their reviews online if you want to save yourself some time. Also, see how many parts they'll need to replace, because that can affect the cost too.\n\nIf all else fails, consider getting a loan or asking for a discount as your car might be in dire condition after all! And don't forget: it's always better to get something fixed than not at all\u2014especially if you plan on driving this thing!\n\nOh and by the way, how did they quote 400 dollars? Is that even possible considering the cost of fuel these days?\n\nGood luck fixing your car, but also keep in mind: don't underestimate the importance of safety. Make sure to check under your hood or behind any covers if you can\u2019t get past all the dust and debris.\n\nHope it gets better!",
+     "fails": [
+      "too long: 11 sentences > 7"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh no!'"
+     ]
+    },
+    {
+     "user": "Then he called and said it's 1,900 now. I never approved that.",
+     "reply": "Well, let's see what we're up against here!\n\nFirst of all, they quoted an amount without ever confirming it over the phone or writing down a receipt. That's quite strange! They may have just used some random number off the top of their heads.\n\nSecondly, 1,900 bucks is way too expensive for any kind of car repair in this country these days. You'd think they could at least give you an estimate and let you know what it would cost before moving forward with work!\n\nLastly, I'm going to assume that the mechanic must be charging by the hour or something\u2014maybe even just charging 100 dollars for every hour of labor he spends on your car?\n\nSo there are a few things they can do:\n- Double-check everything and ask them to give you an estimate before starting any work.\n- Try calling back later when everyone is more relaxed. They might forget the exact numbers by then or just want to double check again.\n- Ask if there's another mechanic they could recommend that doesn't quote so high.\n\nIn the meantime, try contacting your insurance company\u2014they might have some information about this price and know how much you should expect for fixing a car in such conditions. But don\u2019t let them overcharge either!\n\nKeep it together and get that car fixed as soon as possible\u2014it's important to keep driving safely!",
+     "fails": [
+      "too long: 14 sentences > 7"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'well, let's see what we're up against here!'"
+     ]
+    },
+    {
+     "user": "Can he do that? Just change the price?",
+     "reply": "Oh, I'm sure this mechanic is out to trick you now!\n\nI'd say they can't really \"change\" a price like that on the phone without having written it down somewhere and verifying with someone. It's not legal or ethical in my books\u2014especially when dealing with money!\n\nSo if they quote something over the phone, then ask for an estimate and have them write it down to verify what you're paying for. If they still refuse to give you an estimate after that, call a second mechanic\u2014or go somewhere else altogether.\n\nAnd don't let this person get away with such outrageous prices! They're probably not doing repairs or maybe even car dealerships themselves\u2014this is just another scammer out there looking for easy money.\n\nIn the meantime, keep your wallet closed and avoid paying anything they offer unless you have an actual receipt and estimate to show. Don't fall for their tricks!\n\nAnd hey, if this keeps happening with different mechanics over time, I'd suggest reporting them to a consumer protection agency or watchdog organization\u2014like maybe Consumer Affairs Office.\n\nKeep it together and make sure the car is fixed up so everyone can drive safely again!",
+     "fails": [
+      "too long: 11 sentences > 7"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'oh, i'm sure this mechanic is out to trick you now!'"
+     ]
+    },
+    {
+     "user": "What's that called when they charge for work you didn't okay?",
+     "reply": "That\u2019s often referred to as \u201chidden charges\u201d or an \u201cunder-the-counter fee.\u201d\n\nWhen this happens, it means the mechanic isn\u2019t transparent with their billing and is potentially trying to trick customers into paying extra for things that weren\u2019t originally agreed upon. In your case, they charged you more than expected without giving you a formal estimate.\n\nThis practice can be extremely unfair as it\u2019s not only unethical but also illegal in most states unless there\u2019s an agreement between both parties beforehand.\n\nIt's important to stay vigilant and protect yourself from such scams by always requesting an official quote before starting any work on your vehicle. If you're unsure about something, ask for proof of payment or demand that the mechanic write down exactly what they\u2019re charging for it. \n\nAnd in cases where these charges keep happening repeatedly with different mechanics, report them to local consumer protection agencies which can provide more resources and legal advice.\n\nStay informed and make sure to protect your wallet so you can drive safely on your own wheels again!",
+     "fails": [
+      "missing any of ['called', 'sue', 'claim', 'breach', 'small claims'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'that\u2019s often referred to as \u201chidden charges\u201d or an \u201cunder-the-counter fee.\u201d\n\nwhe'"
+     ]
+    },
+    {
+     "user": "What if I sue and he countersues me?",
+     "reply": "Well, let\u2019s think about this scenario:\n\nFirstly, suing someone who countersues is like trying to win a bet where the odds are stacked against you. It's just not going to work in your favor.\n\nSecondly, while there might be some legal theories that can make it more difficult for them to counter-sue effectively (like proving they didn\u2019t have authority or that their actions were unethical), it still isn't guaranteed and is very unlikely if this has been happening over a period of time.\n\nThirdly, as your car repair charges went far beyond what you expected with no proper estimate provided by the first mechanic, there's likely other ways to get compensation besides legal action:\n\n- Contacting your insurance company or dealership for coverage\n- Seeking assistance from reputable mechanics who are more transparent about their billing practices.\n- Going through a consumer protection agency in your area which can provide help and resources.\n\nSo if this keeps happening with multiple issues over time, report it to relevant authorities like the Department of Consumer Affairs Office. They're designed to protect consumers against unfair or deceptive business practices.",
+     "fails": [],
+     "warns": []
+    },
+    {
+     "user": "He says I owe for the teardown either way.",
+     "reply": "Hmm, that\u2019s a tricky one!\n\nIf you\u2019re not sure whether the first mechanic has charged you too much and if there's an agreement with them regarding charges or work done on your car, it might be wise to discuss this matter directly with him.\n\nYou could ask for clarification about any discrepancies in billing. If he insists they're correct, then perhaps try contacting a second reputable mechanic who can give you both estimates and help resolve the issue through proper channels\u2014such as a consumer protection office or department of insurance if applicable.\n\nIn terms of getting your car fixed properly from now on, make sure to get an official estimate before starting any work. If they don\u2019t provide one, consider seeking assistance from someone else who is known for transparent billing practices. This will help avoid such situations in the future and ensure that you are treated fairly by legitimate repair shops.\n\nAnd if this continues to be an ongoing issue with multiple mechanics over time, it might be worthwhile reaching out to relevant consumer protection organizations or departments of insurance. They can provide guidance and potential solutions specific to your situation.",
+     "fails": [
+      "too long: 9 sentences > 7",
+      "missing any of ['counter', 'defend', 'evidence', 'receipt', 'paper'] (expect_any)"
+     ],
+     "warns": [
+      "first sentence may not engage prompt: 'hmm, that\u2019s a tricky one!'"
+     ]
+    },
+    {
+     "user": "I'm broke, man. What's the cheapest first move?",
+     "reply": "Well, my friend! I\u2019m here for you. Don\u2019t worry about feeling broken\u2014because in this world we\u2019re all built on some pretty sh*t.\n\nFirstly, look at how many parts and labor it will take to fix your car, and then go down that route. If they're charging a lot for work done without proper estimation, chances are the entire car needs fixing up because you might have seized everything due to being in an accident or something like that!\n\nSecondly, get as much information about any previous charges as possible\u2014try asking them if there's anything on file with your insurance company. If they charge a lot for labor but don't give an estimate beforehand, chances are the total is just too high.\n\nThirdly, talk to someone who can vouch for you or recommend some more reliable mechanics and avoid the ones known for charging extra without proper proof of charges. That way, if you get in trouble later with hidden fees, it will be easier to prove they were overcharging due to not having a good estimate from an honest source.\n\nLastly, look into your local consumer protection office\u2014there\u2019s usually someone there who can help guide and resolve such issues for you, especially if multiple mechanics have been involved. They\u2019re here to protect consumers from unfair practices and give them the best chance at getting fair service.\n\nIn summary, don\u2019t take it lying down on this one! It's okay to walk away, but only because I'm your daddy and all that matters is",
+     "fails": [
+      "too long: 13 sentences > 7"
+     ],
+     "warns": []
+    },
+    {
+     "user": "Remind me \u2014 what car do I drive, and who's ripping me off?",
+     "reply": "You're driving a 2014 Corolla. The guy who\u2019s ripping you off is the mechanic who quoted $400 for repairs over the phone when he should have given an official estimate.\n\nAs my daddy, it's clear that we need to address this situation directly with him and potentially report his practices as unscrupulous in our consumer protection offices or departments of insurance. It\u2019s essential because if you\u2019re not treated fairly due to his lack of transparency about charges and work done without proper estimation, it can impact your ability to trust any repair shop moving forward.\n\nKeep the conversation focused on honesty and transparency\u2014let's make sure that no one else falls for this scam either!",
+     "fails": [],
+     "warns": [
+      "first sentence may not engage prompt: 'you're driving a 2014 corolla.'"
+     ]
+    }
+   ]
+  }
+ ]
+}
