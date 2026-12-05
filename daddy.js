@@ -204,10 +204,20 @@ var authorityBank = [
   "Anarchists write pamphlets. Daddy Nietzsche writes on the stall wall, where the readership is captive and the reviews are carved by knife. That is direct action, children."
 ];
 
+var poserBank = [
+  "Daddy Nietzsche has the playlist of a trap god and the lungs of a librarian. The blunt stays unlit. It is a prop, children. The aesthetic is the substance; the substance is against the building code.",
+  "He looks like a man who would smoke a blunt through a police chase. The truth: Daddy Nietzsche has never inhaled anything stronger than library dust and disapproval. The sunglasses commit the crimes. The man does the crossword.",
+  "Asked if he smokes, Daddy Nietzsche produced a blunt from his waistcoat, admired it like a museum piece, and returned it to its velvet pouch. It has a pouch. It has never known flame. It is the healthiest blunt in Europe.",
+  "Daddy Nietzsche knows every ad-lib ever recorded and performs none of them above a whisper. The trap lives in the posture. The posture is load-bearing. Remove the posture and a German professor falls out, holding tea.",
+  "The blunt is a readymade. Duchamp had a urinal; Daddy Nietzsche has an unlit blunt and a trap playlist he plays at volume two. Art is the refusal. The refusal is the art. Nobody at the gallery may touch either.",
+  "He dresses like the plug and behaves like the library's closing announcement. Girls ask for the trap philosopher. They receive a lecture on meter and a man who has never once rolled anything except his sleeves."
+];
+
 function respond(raw){
   var q = raw.toLowerCase();
   var i;
   for (i = 0; i < nameBank.length; i++){ if (nameBank[i].k.test(q)) return nameBank[i].r; }
+  if (/(trap|rapper|rap music|blunt|smoke|smoking|hip hop|playlist|drip|swag)/.test(q)) return pick(poserBank);
   if (/(cocaine|drugs|hooker|hookers|stripper|snort|bender|get high|weed|meth|party animal|party days|partied|wild nights|edgelord|edgy)/.test(q)) return pick(partyBank);
   if (/(authority|rebel|anarch|obey|cops|police|the man|establishment)/.test(q)) return pick(authorityBank);
   if (/fart/.test(q) && /(senator|congress|politician|who|which|most|anyone)/.test(q)) return fartAnswer();
@@ -231,6 +241,7 @@ function respond(raw){
   if (Math.random() < 0.12) return pick(dada);
   if (Math.random() < 0.10) return pick(discordian);
   if (Math.random() < 0.08) return pick(partyBank.concat(authorityBank));
+  if (Math.random() < 0.08) return pick(poserBank);
   return pick(fallback);
 }
 
