@@ -992,7 +992,7 @@ function loadBrainFile(cb){
     if (!done){ done = true; cb(false); }
   }, DN_TIMEOUTS.brainLoadMs);
   var s = document.createElement('script');
-  s.src = "daddy-brain.js?v=14";
+  s.src = "daddy-brain.js?v=15";
   s.onload = function(){ if (!done){ done = true; clearTimeout(timer); cb(!!window.DN_BRAIN); } };
   s.onerror = function(){ if (!done){ done = true; clearTimeout(timer); cb(false); } };
   document.head.appendChild(s);
