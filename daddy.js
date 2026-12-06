@@ -549,11 +549,13 @@ if (typeof document === "undefined") return;
 function initWidget(){
 /* ---------- UI ----------
    Presentation: founding-era paper. Typography (Jacob's correction):
-   Colonial cursive throughout — "Meddon" (copperplate with real
-   stroke weight) for body text at ~19.5px / 1.6 line-height, "Great
+   Colonial cursive throughout — "Great Vibes" for body text at
+   ~20.5px / 1.6 line-height (Jacob, 2026-12-05: Meddon read too
+   thin on his phone, so body text moved to the heavier loaded
+   colonial hand; Meddon stays in the stack behind it), "Great
    Vibes" for display lines (his name, headers). "IM Fell English"
    remains only as a load-failure fallback. Ink: near-black brown
-   #14100b with a hair of same-tone text-shadow for ink bite.
+   #0d0906 with a same-tone text-shadow for ink bite.
    Parchment is pure CSS: layered gradients for mottling + inset
    shadows for edge darkening, no external images. The quill +
    inkwell are inline SVG/CSS. */
@@ -563,31 +565,32 @@ fontLink.href = 'https://fonts.googleapis.com/css2?family=Meddon&family=Great+Vi
 document.head.appendChild(fontLink);
 
 var css = [
-"#dn-wrap{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;font-family:'Meddon','Great Vibes','IM Fell English',cursive;color:#14100b}",
-"#dn-orb{width:84px;height:84px;border-radius:50%;border:2px solid #2a2018;cursor:pointer;padding:0;overflow:hidden;background:#f3e5c3;box-shadow:0 10px 22px rgba(20,12,4,.5),0 3px 6px rgba(20,12,4,.35),inset 0 -8px 14px rgba(90,60,20,.35),inset 0 6px 10px rgba(255,252,240,.7);transform:perspective(300px) rotateX(6deg);transition:transform .18s ease,box-shadow .18s ease}",
+"#dn-wrap{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;font-family:'Great Vibes','Meddon','IM Fell English',cursive;color:#0d0906}",
+"#dn-orb{width:84px;height:84px;border-radius:50%;border:2px solid #2a2018;cursor:grab;touch-action:none;padding:0;overflow:hidden;background:#f3e5c3;box-shadow:0 10px 22px rgba(20,12,4,.5),0 3px 6px rgba(20,12,4,.35),inset 0 -8px 14px rgba(90,60,20,.35),inset 0 6px 10px rgba(255,252,240,.7);transform:perspective(300px) rotateX(6deg);transition:transform .18s ease,box-shadow .18s ease}",
 "#dn-orb:hover{transform:perspective(300px) rotateX(0deg) scale(1.06)}",
 "#dn-orb:active{transform:scale(.96)}",
 "#dn-orb img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;pointer-events:none}",
+"#dn-orb.dn-dragging{cursor:grabbing;transition:none;transform:none}",
 "#dn-tag{margin-top:5px;background:#7d1f24;color:#f7ecd2;font-family:'Great Vibes',cursive;font-weight:400;font-size:1.6rem;line-height:1.15;padding:.1rem .8rem .2rem;border:1px solid #2a2018;box-shadow:0 3px 7px rgba(20,12,4,.35)}",
-"#dn-panel{display:none;position:relative;width:min(94vw,400px);margin-top:8px;color:#14100b;border:1px solid #6d5636;border-radius:6px 14px 8px 16px/10px 6px 14px 8px;background-color:#efe0ba;background-image:radial-gradient(ellipse 180px 90px at 18% 12%,rgba(160,120,60,.20),rgba(160,120,60,0) 70%),radial-gradient(ellipse 140px 110px at 84% 30%,rgba(120,84,40,.16),rgba(120,84,40,0) 70%),radial-gradient(ellipse 220px 130px at 55% 88%,rgba(150,110,55,.18),rgba(150,110,55,0) 72%),radial-gradient(ellipse 90px 60px at 70% 62%,rgba(105,74,35,.12),rgba(105,74,35,0) 70%),linear-gradient(160deg,#f4e8c6 0%,#eedcae 48%,#e6d09e 100%);box-shadow:0 16px 34px rgba(20,12,4,.5),inset 0 0 34px rgba(112,78,32,.38),inset 0 0 6px rgba(84,56,20,.45)}",
+"#dn-panel{display:none;position:relative;width:min(94vw,400px);margin-top:8px;color:#0d0906;border:1px solid #6d5636;border-radius:6px 14px 8px 16px/10px 6px 14px 8px;background-color:#efe0ba;background-image:radial-gradient(ellipse 180px 90px at 18% 12%,rgba(160,120,60,.20),rgba(160,120,60,0) 70%),radial-gradient(ellipse 140px 110px at 84% 30%,rgba(120,84,40,.16),rgba(120,84,40,0) 70%),radial-gradient(ellipse 220px 130px at 55% 88%,rgba(150,110,55,.18),rgba(150,110,55,0) 72%),radial-gradient(ellipse 90px 60px at 70% 62%,rgba(105,74,35,.12),rgba(105,74,35,0) 70%),linear-gradient(160deg,#f4e8c6 0%,#eedcae 48%,#e6d09e 100%);box-shadow:0 16px 34px rgba(20,12,4,.5),inset 0 0 34px rgba(112,78,32,.38),inset 0 0 6px rgba(84,56,20,.45)}",
 "#dn-panel.open{display:block}",
 "#dn-head{display:flex;justify-content:space-between;align-items:baseline;padding:.45rem .8rem .3rem;border-bottom:1px solid rgba(84,56,20,.5)}",
-"#dn-head b{font-family:'Great Vibes',cursive;font-size:2.05rem;font-weight:400;line-height:1.1;color:#14100b;text-shadow:0 0 .5px rgba(20,16,11,.65)}",
+"#dn-head b{font-family:'Great Vibes',cursive;font-size:2.05rem;font-weight:400;line-height:1.1;color:#0d0906;text-shadow:0 0 .8px rgba(13,9,6,.8)}",
 "#dn-head span{font-family:'IM Fell English',serif;font-size:.8rem;font-style:italic;opacity:.8}",
 "#dn-log{max-height:330px;overflow-y:auto;padding:.55rem .8rem .4rem}",
 ".dn-msg{margin:0 0 .5rem;padding:.3rem .55rem .35rem}",
 ".dn-msg.user{margin-left:2.2rem;text-align:right}",
 ".dn-msg .who{display:block;font-size:1.02rem;letter-spacing:.03em;color:#7d1f24;margin-bottom:.05rem}",
-".dn-msg.user .who{color:#4c3a22}",
-".dn-msg p{margin:0;font-size:1.22rem;line-height:1.6;letter-spacing:.01em;color:#14100b;text-shadow:0 0 .5px rgba(20,16,11,.6);white-space:pre-wrap}",
-".dn-msg.user p{color:#14100b}",
+".dn-msg.user .who{color:#241505}",
+".dn-msg p{margin:0;font-size:1.28rem;line-height:1.6;letter-spacing:.02em;color:#0d0906;text-shadow:0 0 .8px rgba(13,9,6,.85),0 0 .3px rgba(13,9,6,.9);white-space:pre-wrap}",
+".dn-msg.user p{color:#0d0906}",
 "#dn-form{display:flex;gap:.4rem;padding:.45rem .6rem .35rem;border-top:1px solid rgba(84,56,20,.5)}",
-"#dn-input{flex:1;padding:.35rem .55rem;border:1px solid #6d5636;border-radius:3px;font-family:'Meddon','Great Vibes','IM Fell English',cursive;font-size:1.18rem;line-height:1.5;background:rgba(255,250,232,.55);color:#14100b;text-shadow:0 0 .5px rgba(20,16,11,.55)}",
+"#dn-input{flex:1;padding:.35rem .55rem;border:1px solid #6d5636;border-radius:3px;font-family:'Great Vibes','Meddon','IM Fell English',cursive;font-size:1.24rem;line-height:1.5;background:rgba(255,250,232,.55);color:#0d0906;text-shadow:0 0 .8px rgba(13,9,6,.8)}",
 "#dn-input::placeholder{color:rgba(62,45,22,.55)}",
 "#dn-form button{padding:.2rem .8rem .3rem;border:1px solid #2a2018;border-radius:3px;background:#7d1f24;color:#f7ecd2;font:inherit;font-size:1.08rem;cursor:pointer}",
 "#dn-chips{display:flex;flex-wrap:wrap;gap:.3rem;padding:0 .6rem .55rem}",
-"#dn-chips button{padding:.1rem .55rem .2rem;border:1px solid #6d5636;border-radius:3px;background:rgba(255,250,232,.4);color:#2b1c0d;font:inherit;font-size:1rem;cursor:pointer}",
-"#dn-chips button.on{background:#2a2018;color:#f4e8c6}",
+"#dn-chips button{padding:.1rem .55rem .2rem;border:1px solid #6d5636;border-radius:3px;background:rgba(255,250,232,.4);color:#0d0906;font:inherit;font-size:1.06rem;cursor:pointer}",
+"#dn-chips button.on{background:#0d0906;color:#f4e8c6}",
 "#dn-jar{position:absolute;right:10px;bottom:8px;width:44px;height:40px;pointer-events:none;z-index:3}",
 "#dn-jar .glass{position:absolute;left:5px;bottom:0;width:34px;height:28px;border-radius:5px 5px 9px 9px;background:linear-gradient(115deg,rgba(70,90,110,.55) 0%,rgba(30,38,52,.85) 38%,rgba(12,14,22,.95) 70%,rgba(50,60,80,.6) 100%);box-shadow:inset 0 3px 5px rgba(200,220,255,.35),inset 0 -6px 8px rgba(0,0,0,.65),2px 3px 5px rgba(20,12,4,.4)}",
 "#dn-jar .ink{position:absolute;left:9px;top:8px;width:26px;height:9px;border-radius:50%;background:radial-gradient(ellipse at 38% 35%,#3a4666 0%,#131828 55%,#05070e 100%);box-shadow:inset 0 1px 2px rgba(160,180,230,.5)}",
@@ -598,7 +601,7 @@ var css = [
 "#dn-quill svg{width:100%;height:100%;filter:drop-shadow(1px 2px 1px rgba(20,12,4,.35))}",
 "#dn-quill.writing svg{animation:dn-bob .34s ease-in-out infinite alternate}",
 "@keyframes dn-bob{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2deg) translateY(1.6px)}}",
-"@media (max-width:520px){#dn-orb{width:70px;height:70px}.dn-msg p{font-size:1.14rem}#dn-head b{font-size:1.8rem}}"
+"@media (max-width:520px){#dn-orb{width:70px;height:70px}.dn-msg p{font-size:1.22rem}#dn-head b{font-size:1.8rem}}"
 ].join("\n");
 
 var style = document.createElement('style');
@@ -634,9 +637,103 @@ var input = document.getElementById('dn-input');
 var jarEl = document.getElementById('dn-jar');
 var quillEl = document.getElementById('dn-quill');
 
+/* ---------- draggable orb (Jacob, 2026-12-05) ----------
+   With the panel CLOSED the visitor can grab the orb and park it
+   anywhere on the page so it never blocks their reading. Pointer
+   Events cover mouse and touch. A press that moves under 6px is a
+   tap and toggles the panel; a real drag suppresses the click that
+   follows it. No drag while the panel is open. Position clamps to
+   the viewport and persists in sessionStorage — position only, no
+   visitor data — so it follows the visitor across pages for the
+   session and dies with the tab, the same rule as session memory.
+   On open, the wrap shifts just enough to keep the whole panel
+   inside the viewport; on close, the orb returns to its parked
+   spot. */
+var DN_POS_KEY = 'dn-orb-pos';
+var dnPos = null;
+try { dnPos = JSON.parse(sessionStorage.getItem(DN_POS_KEY) || 'null'); } catch (e) { dnPos = null; }
+
+function dnPlaceWrap(left, top){
+  var r = wrap.getBoundingClientRect();
+  var maxL = Math.max(2, window.innerWidth - r.width - 2);
+  var maxT = Math.max(2, window.innerHeight - r.height - 2);
+  var p = {
+    left: Math.max(2, Math.min(left, maxL)),
+    top: Math.max(2, Math.min(top, maxT))
+  };
+  wrap.style.left = p.left + 'px';
+  wrap.style.top = p.top + 'px';
+  wrap.style.transform = 'none';
+  return p;
+}
+function dnSavePos(){
+  try {
+    var r = wrap.getBoundingClientRect();
+    dnPos = {left: Math.round(r.left), top: Math.round(r.top)};
+    sessionStorage.setItem(DN_POS_KEY, JSON.stringify(dnPos));
+  } catch (e) {}
+}
+if (dnPos && typeof dnPos.left === 'number' && typeof dnPos.top === 'number')
+  dnPlaceWrap(dnPos.left, dnPos.top);
+
+function dnAnchorPanel(){
+  var pr = panel.getBoundingClientRect();
+  var wr = wrap.getBoundingClientRect();
+  var dx = 0, dy = 0;
+  if (pr.left < 4) dx = 4 - pr.left;
+  else if (pr.right > window.innerWidth - 4) dx = (window.innerWidth - 4) - pr.right;
+  if (pr.bottom > window.innerHeight - 4) dy = (window.innerHeight - 4) - pr.bottom;
+  if (dx || dy){
+    var top = wr.top + dy;
+    if (top < 4) top = 4;
+    wrap.style.left = (wr.left + dx) + 'px';
+    wrap.style.top = top + 'px';
+    wrap.style.transform = 'none';
+  }
+}
+
+var dnDrag = null, dnDragMoved = false, dnSuppressClick = false;
+orb.addEventListener('pointerdown', function(e){
+  if (panel.classList.contains('open')) return; /* closed-state only */
+  var r = wrap.getBoundingClientRect();
+  dnDrag = {id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top,
+            sx: e.clientX, sy: e.clientY};
+  dnDragMoved = false;
+  try { orb.setPointerCapture(e.pointerId); } catch (err) {}
+});
+orb.addEventListener('pointermove', function(e){
+  if (!dnDrag || e.pointerId !== dnDrag.id) return;
+  if (!dnDragMoved &&
+      Math.sqrt(Math.pow(e.clientX - dnDrag.sx, 2) + Math.pow(e.clientY - dnDrag.sy, 2)) < 6)
+    return; /* still a tap, not a drag */
+  dnDragMoved = true;
+  orb.classList.add('dn-dragging');
+  dnPlaceWrap(e.clientX - dnDrag.dx, e.clientY - dnDrag.dy);
+  e.preventDefault();
+});
+function dnEndDrag(e){
+  if (!dnDrag || (e && e.pointerId !== dnDrag.id)) return;
+  var wasDrag = dnDragMoved;
+  dnDrag = null; dnDragMoved = false;
+  orb.classList.remove('dn-dragging');
+  if (wasDrag){
+    dnSuppressClick = true;
+    dnSavePos();
+    setTimeout(function(){ dnSuppressClick = false; }, 80);
+  }
+}
+orb.addEventListener('pointerup', dnEndDrag);
+orb.addEventListener('pointercancel', dnEndDrag);
+window.addEventListener('resize', function(){
+  if (wrap.style.left) dnPlaceWrap(wrap.getBoundingClientRect().left, wrap.getBoundingClientRect().top);
+});
+
 orb.addEventListener('click', function(){
+  if (dnSuppressClick) return;
+  var opening = !panel.classList.contains('open');
   panel.classList.toggle('open');
-  if (panel.classList.contains('open')) input.focus();
+  if (opening){ dnAnchorPanel(); input.focus(); }
+  else if (dnPos) dnPlaceWrap(dnPos.left, dnPos.top);
 });
 
 /* ---------- chat plumbing ---------- */
