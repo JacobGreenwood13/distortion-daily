@@ -566,12 +566,12 @@ document.head.appendChild(fontLink);
 
 var css = [
 "#dn-wrap{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;align-items:center;font-family:'Great Vibes','Meddon','IM Fell English',cursive;color:#0d0906}",
-"#dn-orb{width:84px;height:84px;border-radius:50%;border:2px solid #2a2018;cursor:grab;touch-action:none;padding:0;overflow:hidden;background:#f3e5c3;box-shadow:0 10px 22px rgba(20,12,4,.5),0 3px 6px rgba(20,12,4,.35),inset 0 -8px 14px rgba(90,60,20,.35),inset 0 6px 10px rgba(255,252,240,.7);transform:perspective(300px) rotateX(6deg);transition:transform .18s ease,box-shadow .18s ease}",
+"#dn-orb{width:84px;height:84px;border-radius:50%;border:2px solid #2a2018;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0;overflow:hidden;background:#f3e5c3;box-shadow:0 10px 22px rgba(20,12,4,.5),0 3px 6px rgba(20,12,4,.35),inset 0 -8px 14px rgba(90,60,20,.35),inset 0 6px 10px rgba(255,252,240,.7);transform:perspective(300px) rotateX(6deg);transition:transform .18s ease,box-shadow .18s ease}",
 "#dn-orb:hover{transform:perspective(300px) rotateX(0deg) scale(1.06)}",
 "#dn-orb:active{transform:scale(.96)}",
 "#dn-orb img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;pointer-events:none}",
 "#dn-orb.dn-dragging{cursor:grabbing;transition:none;transform:none}",
-"#dn-tag{margin-top:5px;background:#7d1f24;color:#f7ecd2;font-family:'Great Vibes',cursive;font-weight:400;font-size:1.6rem;line-height:1.15;padding:.1rem .8rem .2rem;border:1px solid #2a2018;box-shadow:0 3px 7px rgba(20,12,4,.35)}",
+"#dn-tag{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin-top:5px;background:#7d1f24;color:#f7ecd2;font-family:'Great Vibes',cursive;font-weight:400;font-size:1.6rem;line-height:1.15;padding:.1rem .8rem .2rem;border:1px solid #2a2018;box-shadow:0 3px 7px rgba(20,12,4,.35)}",
 "#dn-panel{display:none;position:relative;width:min(94vw,400px);margin-top:8px;color:#0d0906;border:1px solid #6d5636;border-radius:6px 14px 8px 16px/10px 6px 14px 8px;background-color:#efe0ba;background-image:radial-gradient(ellipse 180px 90px at 18% 12%,rgba(160,120,60,.20),rgba(160,120,60,0) 70%),radial-gradient(ellipse 140px 110px at 84% 30%,rgba(120,84,40,.16),rgba(120,84,40,0) 70%),radial-gradient(ellipse 220px 130px at 55% 88%,rgba(150,110,55,.18),rgba(150,110,55,0) 72%),radial-gradient(ellipse 90px 60px at 70% 62%,rgba(105,74,35,.12),rgba(105,74,35,0) 70%),linear-gradient(160deg,#f4e8c6 0%,#eedcae 48%,#e6d09e 100%);box-shadow:0 16px 34px rgba(20,12,4,.5),inset 0 0 34px rgba(112,78,32,.38),inset 0 0 6px rgba(84,56,20,.45)}",
 "#dn-panel.open{display:block}",
 "#dn-head{display:flex;justify-content:space-between;align-items:baseline;padding:.45rem .8rem .3rem;border-bottom:1px solid rgba(84,56,20,.5)}",
@@ -630,6 +630,7 @@ wrap.innerHTML =
 document.body.appendChild(wrap);
 
 var orb = document.getElementById('dn-orb');
+var tag = document.getElementById('dn-tag');
 var panel = document.getElementById('dn-panel');
 var log = document.getElementById('dn-log');
 var form = document.getElementById('dn-form');
@@ -692,25 +693,39 @@ function dnAnchorPanel(){
   }
 }
 
+/* The drag surface is the whole bubble unit — orb AND name tag.
+   Root cause of the v17 failure on Jacob's phone (reproduced
+   2026-12-05 in a mobile touch session): the handlers and
+   touch-action:none sat only on the 70px orb button, while the tag
+   under it is 203px wide — wider than the orb. A press starting on
+   the tag fired pointerdown, one pointermove, then pointercancel as
+   the browser took the gesture for page scroll, and the bubble never
+   moved. Both halves of the unit now carry the drag, and the
+   suppress-click window is 400ms so a delayed compatibility click
+   on a mobile WebView cannot reopen the panel after a drag. */
 var dnDrag = null, dnDragMoved = false, dnSuppressClick = false;
-orb.addEventListener('pointerdown', function(e){
-  if (panel.classList.contains('open')) return; /* closed-state only */
-  var r = wrap.getBoundingClientRect();
-  dnDrag = {id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top,
-            sx: e.clientX, sy: e.clientY};
-  dnDragMoved = false;
-  try { orb.setPointerCapture(e.pointerId); } catch (err) {}
-});
-orb.addEventListener('pointermove', function(e){
-  if (!dnDrag || e.pointerId !== dnDrag.id) return;
-  if (!dnDragMoved &&
-      Math.sqrt(Math.pow(e.clientX - dnDrag.sx, 2) + Math.pow(e.clientY - dnDrag.sy, 2)) < 6)
-    return; /* still a tap, not a drag */
-  dnDragMoved = true;
-  orb.classList.add('dn-dragging');
-  dnPlaceWrap(e.clientX - dnDrag.dx, e.clientY - dnDrag.dy);
-  e.preventDefault();
-});
+function dnBindDrag(el){
+  el.addEventListener('pointerdown', function(e){
+    if (panel.classList.contains('open')) return; /* closed-state only */
+    var r = wrap.getBoundingClientRect();
+    dnDrag = {id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top,
+              sx: e.clientX, sy: e.clientY};
+    dnDragMoved = false;
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener('pointermove', function(e){
+    if (!dnDrag || e.pointerId !== dnDrag.id) return;
+    if (!dnDragMoved &&
+        Math.sqrt(Math.pow(e.clientX - dnDrag.sx, 2) + Math.pow(e.clientY - dnDrag.sy, 2)) < 6)
+      return; /* still a tap, not a drag */
+    dnDragMoved = true;
+    orb.classList.add('dn-dragging');
+    dnPlaceWrap(e.clientX - dnDrag.dx, e.clientY - dnDrag.dy);
+    e.preventDefault();
+  });
+  el.addEventListener('pointerup', dnEndDrag);
+  el.addEventListener('pointercancel', dnEndDrag);
+}
 function dnEndDrag(e){
   if (!dnDrag || (e && e.pointerId !== dnDrag.id)) return;
   var wasDrag = dnDragMoved;
@@ -719,22 +734,24 @@ function dnEndDrag(e){
   if (wasDrag){
     dnSuppressClick = true;
     dnSavePos();
-    setTimeout(function(){ dnSuppressClick = false; }, 80);
+    setTimeout(function(){ dnSuppressClick = false; }, 400);
   }
 }
-orb.addEventListener('pointerup', dnEndDrag);
-orb.addEventListener('pointercancel', dnEndDrag);
+dnBindDrag(orb);
+dnBindDrag(tag);
 window.addEventListener('resize', function(){
   if (wrap.style.left) dnPlaceWrap(wrap.getBoundingClientRect().left, wrap.getBoundingClientRect().top);
 });
 
-orb.addEventListener('click', function(){
+function dnToggle(){
   if (dnSuppressClick) return;
   var opening = !panel.classList.contains('open');
   panel.classList.toggle('open');
   if (opening){ dnAnchorPanel(); input.focus(); }
   else if (dnPos) dnPlaceWrap(dnPos.left, dnPos.top);
-});
+}
+orb.addEventListener('click', dnToggle);
+tag.addEventListener('click', dnToggle);
 
 /* ---------- chat plumbing ---------- */
 function addMsg(who, text, cls){
@@ -910,7 +927,7 @@ function loadBrainFile(cb){
     if (!done){ done = true; cb(false); }
   }, DN_TIMEOUTS.brainLoadMs);
   var s = document.createElement('script');
-  s.src = "daddy-brain.js?v=11";
+  s.src = "daddy-brain.js?v=12";
   s.onload = function(){ if (!done){ done = true; clearTimeout(timer); cb(!!window.DN_BRAIN); } };
   s.onerror = function(){ if (!done){ done = true; clearTimeout(timer); cb(false); } };
   document.head.appendChild(s);
