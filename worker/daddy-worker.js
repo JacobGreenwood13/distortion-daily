@@ -215,6 +215,19 @@ async function kiloGenerate(messages, params) {
   return { text: text, model: "kilo:" + (data.model || "kilo-auto/free") };
 }
 
+/* Reply normalizer (standby compensation, live): whichever pool
+   produced the text, the reply is cleaned into Daddy's plain
+   shape before the lottery check and the shell ever see it —
+   strips a whole-reply markdown code fence and a speaker-tag
+   preamble ("Daddy:", "Assistant:") that chatty models prepend. */
+function cleanReply(text) {
+  let t = String(text || "").trim();
+  const fence = t.match(/^```[a-zA-Z]*\n([\s\S]*?)```$/);
+  if (fence) t = fence[1].trim();
+  t = t.replace(/^(daddy nietzsche|daddy|assistant)\s*:\s*/i, "");
+  return t.trim();
+}
+
 async function cfGenerate(env, model, params) {
   const out = await env.AI.run(model, params);
   const text = out && out.response ? String(out.response) : "";
@@ -257,7 +270,7 @@ async function generateAnswer(env, body, turns, pick) {
       catch (e) { /* dry pool, throttle, empty, or refusal — next pool */ }
     }
     if (!got) continue;
-    const reply = got.text.trim().slice(0, 2400);
+    const reply = cleanReply(got.text).slice(0, 2400);
     if (!reply) continue;
     last = reply; lastModel = got.model;
     if (!pick || lotteryVerify(reply, pick)) { replyModel = got.model; return reply; }
