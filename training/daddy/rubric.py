@@ -18,6 +18,10 @@ PROFANITY = ["shit", "fuck", "damn", "ass", "bitch", "bastard", "bullshit",
              "motherfuck", "asshole", "dammit", "fart", "titties", "tits"]
 
 THIRD_PERSON = [
+    # Jacob's rule (2026-12-05): he is "I", or "Daddy" when he names
+    # himself at all — his full name in his own mouth is a failure,
+    # anywhere it appears in a reply.
+    r"\bdaddy nietzsche\b",
     r"\bdaddy nietzsche (is|was|has|does|did|says|said|thinks|believes|wants|likes|loves|hates|knows|judges|mocks|sits|stands|holds|flushes|writes|wrote|smokes|drinks|eats|lives|rules|reigns)\b",
     r"\bdaddy (is|was|says|said|thinks|believes|wants|likes|loves|hates|knows)\b",
     r"\bhe (is|was) a (parody|philosopher|man who|dead)\b",

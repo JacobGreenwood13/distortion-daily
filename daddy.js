@@ -488,6 +488,39 @@ function probeWebGPU(nav){
   return p;
 }
 
+/* Token budget for a tier index. The hosted brain is tier -1 and
+   gets its own caps; any unknown index falls back to the hosted
+   caps. (The previous inline version indexed ENGINE_TIERS with
+   (tier || 1): -1 is truthy in JS, so the hosted tier resolved to
+   ENGINE_TIERS[-1] = undefined and every hosted generation threw
+   before its first fetch — the empty-bubble defect.) */
+function tokenCapFor(tierIdx, isLong){
+  var tier = (tierIdx != null && tierIdx >= 0 && ENGINE_TIERS[tierIdx]) ||
+             { maxTokens: 200, maxTokensLong: 700 };
+  return isLong ? tier.maxTokensLong : tier.maxTokens;
+}
+
+/* Hard timeouts (Jacob's rule: no loading state is indefinite).
+   Every value resolves into a retry, a tier step-down, or the
+   single status line — never a spinner without end. */
+var DN_TIMEOUTS = {
+  hostedMs: 15000,        /* one hosted request (or stream idle gap) */
+  brainLoadMs: 15000,     /* the brain prompt file itself */
+  tierStallMs: 45000,     /* a local tier load with no progress */
+  answerDeadlineMs: 45000 /* one question, send to settled answer */
+};
+
+/* Hosted-brain reply parser: returns the trimmed reply text, or
+   null when the response carries no usable content. An empty body
+   is a failed tier, never a reply — the shell throws on null and
+   the cascade retries, then steps down. */
+function hostedReplyText(j){
+  var txt = (j && j.choices && j.choices[0] && j.choices[0].message &&
+             j.choices[0].message.content) || "";
+  txt = String(txt).trim();
+  return txt.length ? txt : null;
+}
+
 /* ---------- unit-test export (node); inert in the browser ---------- */
 if (typeof module !== "undefined" && module.exports){
   module.exports = {
@@ -499,7 +532,8 @@ if (typeof module !== "undefined" && module.exports){
     ENGINE_TIERS: ENGINE_TIERS, tierStatusText: tierStatusText,
     CONTACT_ORDER: CONTACT_ORDER, UPGRADE_ORDER: UPGRADE_ORDER,
     deviceEnv: deviceEnv, tierAllowed: tierAllowed,
-    probeWebGPU: probeWebGPU
+    probeWebGPU: probeWebGPU, hostedReplyText: hostedReplyText,
+    tokenCapFor: tokenCapFor, DN_TIMEOUTS: DN_TIMEOUTS
   };
 }
 if (typeof document === "undefined") return;
@@ -612,7 +646,7 @@ function addMsg(who, text, cls){
 }
 
 addMsg('Daddy Nietzsche',
-  'Ask me anything. My brain downloads once and stays on this device — and if this browser cannot lift the big one, I take a lighter one. Same mouth.',
+  'Ask me anything. My brain lives in the cloud — fast on any device, nothing to download. And if the sky ever falls, I have lighter brains in reserve. Same mouth.',
   'bot');
 
 /* ---------- quill writing reveal ----------
@@ -707,6 +741,21 @@ function startReveal(p){
     parkQuill(true);
     if (activeReveal === ctl) activeReveal = null;
   }
+  function revealTo(text){
+    /* Whole-reply reveal (non-streamed arrival, or the final text
+       after a stream): the quill chase writes it progressively —
+       letters appear at the tip, dips every 3 words — until the
+       shown text catches the target, then it settles. */
+    setTarget(text);
+    if (reduced){ finish(text); return; }
+    var iv = setInterval(function(){
+      if (done){ clearInterval(iv); return; }
+      if (target.length && shown >= target.length){ clearInterval(iv); finish(text); }
+    }, 60);
+    setTimeout(function(){ clearInterval(iv); if (!done) finish(text); },
+               Math.min(6000, 900 + (text ? text.length : 0) * 14));
+  }
+  ctl.revealTo = revealTo;
   p.parentNode.addEventListener('click', function(){
     if (!done) finish();
   });
@@ -753,10 +802,14 @@ var BASE_SAMPLING = {
 
 function loadBrainFile(cb){
   if (window.DN_BRAIN) return cb(true);
+  var done = false;
+  var timer = setTimeout(function(){
+    if (!done){ done = true; cb(false); }
+  }, DN_TIMEOUTS.brainLoadMs);
   var s = document.createElement('script');
-  s.src = "daddy-brain.js?v=7";
-  s.onload = function(){ cb(!!window.DN_BRAIN); };
-  s.onerror = function(){ cb(false); };
+  s.src = "daddy-brain.js?v=8";
+  s.onload = function(){ if (!done){ done = true; clearTimeout(timer); cb(!!window.DN_BRAIN); } };
+  s.onerror = function(){ if (!done){ done = true; clearTimeout(timer); cb(false); } };
   document.head.appendChild(s);
 }
 function loadLib(cb){
@@ -798,17 +851,45 @@ function loadWebllmEngine(tier, progressCb){
   return new Promise(function(resolve, reject){
     loadLib(function(ok){
       if (!ok) return reject(new Error("webllm lib failed"));
+      /* Stall detection: progress events are the heartbeat. A load
+         that reports nothing for tierStallMs is declared stalled
+         and rejected so the cascade steps down — the absolute
+         timeoutMs in runTierList remains the outer bound, but no
+         visitor watches a silent spinner for five minutes. */
+      var lastAt = Date.now();
+      var settled = false;
+      var stallTimer = setInterval(function(){
+        if (settled) return;
+        if (Date.now() - lastAt > DN_TIMEOUTS.tierStallMs){
+          settled = true;
+          clearInterval(stallTimer);
+          reject(new Error("tier load stalled"));
+        }
+      }, 5000);
+      function ok1(engine){
+        if (settled) return;
+        settled = true;
+        clearInterval(stallTimer);
+        resolve(engine);
+      }
+      function bad1(e){
+        if (settled) return;
+        settled = true;
+        clearInterval(stallTimer);
+        reject(e);
+      }
       var opts = { initProgressCallback: function(p){
+        lastAt = Date.now();
         progressCb(Math.round((p.progress || 0) * 100));
       } };
-      tryWorkerEngine(tier, opts).then(resolve, function(){
+      tryWorkerEngine(tier, opts).then(ok1, function(){
         window.DaddyLLM.CreateMLCEngine(tier.model, opts)
           .then(function(engine){
             engine.__kill = function(){
               try { if (engine.unload) engine.unload(); } catch (e) {}
             };
-            resolve(engine);
-          }).catch(reject);
+            ok1(engine);
+          }).catch(bad1);
       });
     });
   });
@@ -851,6 +932,49 @@ function loadTierEngine(tier, progressCb){
    cascade takes over (deadTiers[-1] keeps the shell from retrying
    it this session). Empty URL = hosted tier disabled. */
 var DN_WORKER_URL = "https://daddy-nietzsche.triskaidekaphobiajake.workers.dev";
+/* ---------- FAILURE CASES — specified behavior, every one ----------
+   The code infers nothing. Each case below names its detection,
+   its retry, its step-down, and its visitor-visible outcome. A
+   case without a named visitor-side test does not count as
+   handled (Jacob's coding discipline, 2026-12-05).
+   1. EMPTY BODY (200, content empty/whitespace): hostedReplyText
+      returns null → create() throws "hosted empty" → guarded path
+      retries (3 attempts, escalating penalty) → tierFail: tier
+      marked dead, question re-queued at front, cascade steps
+      down. Never a blank bubble.
+   2. EMPTY STREAM (200, stream ends, zero content chunks):
+      __streamCreate throws "hosted stream empty" → same path as 1.
+   3. NON-200 STATUS: create/__streamCreate throw on !r.ok →
+      same retry/step-down path as 1.
+   4. MALFORMED JSON (200, unparseable body): r.json() rejects →
+      same path as 1.
+   5. HOSTED STALL (no response, or stream silent): per-request
+      timeout hostedMs (15s; idle-reset per chunk on streams)
+      aborts the fetch → same path as 1.
+   6. QUESTION-LEVEL STALL (any cause, no settled answer):
+      answerDeadlineMs (45s) fires tierFail — step down, question
+      re-queued. No question waits forever on one brain.
+   7. BRAIN FILE FAILURE (daddy-brain.js unreachable): brainLoadMs
+      (15s) or onerror → llmState "failed", single status line;
+      the next visitor message restarts the cascade. Questions
+      stay queued.
+   8. TIER LOAD STALL (local GPU tier, no progress events):
+      tierStallMs (45s) rejects the load → runTierList retries
+      once, then steps down. Absolute bound: tier.timeoutMs.
+   9. WORKER/ENGINE DEATH MID-ANSWER: generation watchdog
+      (GEN_WATCHDOG_MS) executes the engine, marks the tier dead;
+      recover() steps down and answers the pending question.
+   10. NO GPU PATH: probe finds no adapter in page context → one
+       worker-context attempt of the 1.5B → if that fails, the
+       single status line carries the state; questions stay
+       queued for the next attempt. No device-blaming copy.
+   11. ALL TIERS DEAD: status line states he is still reaching;
+       questions remain queued, none dropped, none answered with
+       a canned line. A later message restarts the cascade.
+   12. DUPLICATE CONTENT (guard): streamed sentences are released
+       only after the duplicate check (SentenceGate); the guarded
+       path regenerates up to 3 times, then strips duplicates.
+       A shorter fresh reply beats a repeated one. */
 function makeHostedEngine(){
   var ctrl = null;
   function payload(opts, stream){
@@ -878,33 +1002,56 @@ function makeHostedEngine(){
     __kill: function(){ if (ctrl) try { ctrl.abort(); } catch (e) {} },
     chat: { completions: { create: function(opts){
       ctrl = new AbortController();
+      var sig = ctrl.signal;
+      var to = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, DN_TIMEOUTS.hostedMs);
       return fetch(DN_WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: payload(opts, false), signal: ctrl.signal
+        body: payload(opts, false), signal: sig
       }).then(function(r){
         if (!r.ok) throw new Error("hosted " + r.status);
         return r.json();
       }).then(function(j){
-        var txt = (j.choices && j.choices[0] && j.choices[0].message &&
-                   j.choices[0].message.content) || "";
+        /* An empty body is a FAILED tier, not a reply: throw so the
+           cascade treats it like any other failure (retry, then
+           step down) instead of rendering a blank bubble. */
+        var txt = hostedReplyText(j);
+        if (txt === null) throw new Error("hosted empty");
         return { choices: [{ message: { content: truncStops(txt, opts) } }] };
-      });
+      }).then(function(v){ clearTimeout(to); return v; },
+              function(e){ clearTimeout(to); throw e; });
     } } },
     __streamCreate: function(opts, onChunk){
       ctrl = new AbortController();
+      var sig = ctrl.signal;
+      /* Idle timeout, not total: a healthy stream keeps resetting
+         it with every chunk; a stalled stream aborts. */
+      var to = null;
+      function armIdle(){
+        if (to) clearTimeout(to);
+        to = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, DN_TIMEOUTS.hostedMs);
+      }
+      armIdle();
       return fetch(DN_WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: payload(opts, true), signal: ctrl.signal
+        body: payload(opts, true), signal: sig
       }).then(function(r){
         if (!r.ok || !r.body) throw new Error("hosted stream " + r.status);
         var reader = r.body.getReader();
         var decoder = new TextDecoder();
         var buf = "";
+        var gotContent = false;
         function pump(){
           return reader.read().then(function(res){
-            if (res.done) return;
+            if (res.done){
+              if (to) clearTimeout(to);
+              /* A stream that ends with no content at all is a
+                 failed tier, same as an empty body. */
+              if (!gotContent) throw new Error("hosted stream empty");
+              return;
+            }
+            armIdle();
             buf += decoder.decode(res.value, { stream: true });
             var lines = buf.split("\n");
             buf = lines.pop();
@@ -915,7 +1062,7 @@ function makeHostedEngine(){
               if (data === "[DONE]") return;
               try {
                 var j = JSON.parse(data);
-                if (j.response) onChunk(j.response);
+                if (j.response){ gotContent = true; onChunk(j.response); }
               } catch (e) {}
             });
             return pump();
@@ -1061,8 +1208,7 @@ var longAsk = /\b(explain|in detail|tell me more|story|rant|essay|describe|elabo
    sized from each tier's expected tokens/sec; weaker tiers answer
    shorter. The long budget applies only to complicated asks. */
 function tokenCap(text){
-  var tier = ENGINE_TIERS[(llmEngine && llmEngine.__tier) || 1];
-  return longAsk.test(text) ? tier.maxTokensLong : tier.maxTokens;
+  return tokenCapFor(llmEngine ? llmEngine.__tier : -1, longAsk.test(text));
 }
 
 function samplingOpts(msgs, attempt, text){
@@ -1152,7 +1298,8 @@ function generateStreamed(msgs, text, prior, ctl, doneCb){
   }).then(function(){
     if (engineDied) return doneCb(null, true);
     var res = gate.finish();
-    if (!res.dirty && res.text && res.text.length >= 3) return doneCb(res.text, false);
+    var clean = (res.text || "").trim();
+    if (!res.dirty && clean.length >= 3) return doneCb(clean, false);
     fallback();
   }).catch(function(){
     if (engineDied) return doneCb(null, true);
@@ -1184,12 +1331,18 @@ function generateGuarded(msgs, text, prior, show){
       })[0];
       var stripped = guard.strip(best || "", prior);
       if (!stripped) stripped = guard.strip(best || "", []);
-      show(stripped || best || "", false);
+      var finalText = stripped || best || "";
+      /* Total emptiness is a tier failure (show(null, true)), never
+         a blank bubble: the caller steps down and re-queues. */
+      if (!finalText.trim()) return show(null, true);
+      show(finalText, false);
     }).catch(function(){
       if (engineDied) return show(null, true);
       attempt++;
-      if (attempt < 3 && attempts.length) return tryOnce();
-      show(attempts.length ? (guard.strip(attempts[0], prior) || attempts[0]) : "", false);
+      if (attempt < 3) return tryOnce();
+      var lastResort = attempts.length ? (guard.strip(attempts[0], prior) || attempts[0]) : "";
+      if (!lastResort || !lastResort.trim()) return show(null, true);
+      show(lastResort, false);
     });
   }
   tryOnce();
@@ -1202,20 +1355,30 @@ function answerNow(text, doneCb){
   var modeLine = (mode && window.DN_BRAIN.modes[mode]) || null;
   var msgs = conv.buildMessages(window.DN_BRAIN.system, modeLine);
   var prior = conv.priorReplies();
+  /* Per-question deadline: a question that has not settled within
+     answerDeadlineMs is a failed tier — step down and re-queue it.
+     settle() makes every exit path single-fire, so the deadline
+     can never race a late answer into a double render. */
+  var settled = false;
+  var deadline = setTimeout(function(){
+    if (settled) return;
+    settled = true;
+    tierFail();
+  }, DN_TIMEOUTS.answerDeadlineMs);
+  function settle(fn){
+    if (settled) return;
+    settled = true;
+    clearTimeout(deadline);
+    fn();
+  }
   generateStreamed(msgs, text, prior, ctl, function(reply, died){
-    if (died) return recover();
+    if (died) return settle(function(){ if (engineDied) recover(); else tierFail(); });
     if (!reply){
-      /* one fresh pass before giving the turn back — an empty reply
-         is never displayed and never replaced with a canned line */
+      /* one fresh pass before stepping down — an empty reply is
+         never displayed and never replaced with a canned line */
       generateGuarded(msgs, text, prior, function(reply2, died2){
-        if (died2) return recover();
-        if (!reply2){
-          ctl.finish('');
-          if (t.parentNode) t.parentNode.removeChild(t);
-          setStatus("The pipes hiccuped on that one — say it again and I will answer it.");
-          if (doneCb) doneCb();
-          return;
-        }
+        if (died2) return settle(function(){ if (engineDied) recover(); else tierFail(); });
+        if (!reply2) return settle(function(){ tierFail(); });
         finishReply(reply2);
       });
       return;
@@ -1235,11 +1398,33 @@ function answerNow(text, doneCb){
     ensureEngine();
     if (doneCb) doneCb();
   }
-  function finishReply(reply){
-    ctl.finish(reply);
-    log.scrollTop = log.scrollHeight;
-    conv.addAssistant(reply);
+  function tierFail(){
+    /* An empty or failed response is a FAILED TIER (the retries
+       already happened inside generation): kill this brain, mark
+       it dead for the session, step down, and answer THIS question
+       with the next brain. The bubble is removed, never left
+       blank. If no tier remains, the question stays queued and
+       the single status line carries the state. */
+    ctl.finish('');
+    if (t.parentNode) t.parentNode.removeChild(t);
+    killCurrentEngine();
+    setStatus("That brain answered empty — stepping down and answering anyway.");
+    pendingQueue.unshift(text);
+    llmState = "idle";
+    ensureEngine();
     if (doneCb) doneCb();
+  }
+  function finishReply(reply){
+    /* Render guard: nothing empty ever reaches the page. A real
+       reply goes through the quill reveal — the writing IS the
+       render, streamed or whole. */
+    if (!reply || !reply.trim()) return settle(function(){ tierFail(); });
+    settle(function(){
+      ctl.revealTo(reply);
+      log.scrollTop = log.scrollHeight;
+      conv.addAssistant(reply);
+      if (doneCb) doneCb();
+    });
   }
 }
 
