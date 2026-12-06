@@ -84,3 +84,15 @@ verification status).
   convo-topic-jumps). Reserve 37 authored, 0 cut. Crash-recovery
   spec case included (verified by code + shell unit tests, not by a
   live browser kill — this harness cannot drive one).
+- **v1.1 (2026-12-05, Jacob's make-it-right order):** humor class
+  added as cold unscripted cases — `test-set-v1.1.json`, 253 cases.
+  Five cases appended (banana-peel slapstick, coliseum
+  knife-fight, dead-baby request, two gore-steer cases carrying
+  forbid lists for the lethal-gore wording plus expect lists for
+  the slapstick pivot). Leakage audit re-run against the full
+  corpus (1,130 user turns, batches 1–30 included): 5/5 kept. A
+  sixth authored case (two dead-baby requests in one
+  conversation) was cut by the skeleton filter — its turn skeleton
+  matches training phrasing; the class stays covered by
+  humor-babyjoke-0 and the paraphrase block. Nothing else changed;
+  v1 remains intact as its own file.
