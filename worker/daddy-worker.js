@@ -173,6 +173,7 @@ function routeModel(turns, pick) {
 async function generateAnswer(env, body, turns, pick) {
   let directive = pick ? lotteryDirective(pick, null) : "";
   let last = "";
+  let lastModel = "";
   const routedModel = routeModel(turns, pick);
   const otherModel = routedModel === PRIMARY_MODEL ? FALLBACK_MODEL : PRIMARY_MODEL;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -184,19 +185,27 @@ async function generateAnswer(env, body, turns, pick) {
       repetition_penalty: typeof body.repetition_penalty === "number" ? body.repetition_penalty : 1.12,
       max_tokens: Math.max(40, Math.min(700, body.max_tokens || 200))
     };
-    let out;
+    let out, usedModel = routedModel;
     try { out = await env.AI.run(routedModel, params); }
-    catch (e) { out = await env.AI.run(otherModel, params); }
+    catch (e) { usedModel = otherModel; out = await env.AI.run(otherModel, params); }
     const reply = (out && out.response ? String(out.response) : "").trim().slice(0, 2400);
     if (!reply) continue;
-    last = reply;
-    if (!pick || lotteryVerify(reply, pick)) return reply;
+    last = reply; lastModel = usedModel;
+    if (!pick || lotteryVerify(reply, pick)) { replyModel = usedModel; return reply; }
     directive = lotteryDirective(pick, "your previous attempt did not lead with " + pick.name
       + " — it named someone else first, or nobody. This attempt names " + pick.name
       + " FIRST, before any other politician, and roasts " + pick.name + ".");
   }
+  replyModel = lastModel;
   return last;
 }
+
+/* Rotation log: the model that produced the accepted reply is
+   recorded per request and surfaced in the response (X-DN-Model
+   header + `model` field) so every routing decision is auditable
+   from the response path. Plumbing only — the persona prompt is
+   identical whichever model serves. */
+let replyModel = "";
 
 const PRIMARY_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const FALLBACK_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
@@ -293,10 +302,10 @@ export default {
           c.close();
         }
       });
-      return new Response(stream, { headers: { ...cors, "Content-Type": "text/event-stream" } });
+      return new Response(stream, { headers: { ...cors, "Content-Type": "text/event-stream", "X-DN-Model": replyModel } });
     }
 
-    return new Response(JSON.stringify({ choices: [{ message: { content: reply } }] }),
-      { headers: { ...cors, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ choices: [{ message: { content: reply } }], model: replyModel }),
+      { headers: { ...cors, "Content-Type": "application/json", "X-DN-Model": replyModel } });
   }
 };
