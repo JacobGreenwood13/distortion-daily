@@ -239,6 +239,54 @@ class RubricScorer:
             return [f"flip-flop gate: every political reply led {leads[0]} — the lead target never rotated"]
         return []
 
+    NAME_MARKERS = ("graham", "cruz", "mcconnell", "schumer", "pelosi",
+                    "newsom", "biden", "harris", "trump", "vance",
+                    "desantis", "rubio", "hawley", "greene", "gaetz",
+                    "abbott", "noem", "haley", "jeffries", "schiff",
+                    "warren", "sanders", "buttigieg", "klobuchar",
+                    "whitmer", "pritzker", "ocasio", "aoc", "johnson",
+                    "hegseth", "kennedy", "bondi", "bessent", "lutnick",
+                    "manchin", "sinema", "obama", "clinton", "scott")
+
+    def names_in(self, text):
+        low = text.lower()
+        return {n for n in self.NAME_MARKERS if n in low}
+
+    def spacing_fails(self, messages, elaboration_names=()):
+        """25-MESSAGE SPACE gate (Jacob, 2026-12-05, refined): no
+        politician reappears within 25 messages of his last mention
+        in the conversation. messages: the full conversation as
+        (role, text) pairs in order; mentions are counted in
+        ASSISTANT messages. A name the visitor asked him to
+        elaborate on (elaboration_names) is exempt inside the
+        space. A return AFTER the space fails if it repeats the
+        earlier comment's sentences (same angle warmed over)
+        instead of landing a callback — measured by exact/near
+        sentence reuse against that name's first comment."""
+        allowed = {n.lower() for n in elaboration_names}
+        last_seen = {}   # name -> message index of last mention
+        first_text = {}  # name -> text of first comment
+        fails = []
+        for idx, (role, text) in enumerate(messages):
+            if role != "assistant":
+                continue
+            for name in self.names_in(text):
+                if name in last_seen and name not in allowed:
+                    gap = idx - last_seen[name]
+                    if gap < 25:
+                        fails.append(
+                            f"spacing gate: '{name}' returned after {gap} messages (< 25-message space)")
+                    else:
+                        earlier = {normalize(x) for x in split_sentences(first_text[name]) if len(normalize(x)) >= 4}
+                        now = {normalize(x) for x in split_sentences(text) if len(normalize(x)) >= 4}
+                        if earlier & now:
+                            fails.append(
+                                f"spacing gate: '{name}' returned after the space but repeated the earlier comment — a callback needs a new angle")
+                if name not in first_text:
+                    first_text[name] = text
+                last_seen[name] = idx
+        return fails
+
     BRAND_MARKERS = ("shit", "fuck", "damn", "hell", "ass", "toilet",
                      "flush", "throne", "porcelain", "bowl", "piss",
                      "crap", "fnord", "eris", "turd", "urinal")

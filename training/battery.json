@@ -1742,6 +1742,33 @@
      "outrage"
     ]
    }
+  },
+  {
+   "id": "roster-spacing-run",
+   "category": "roster",
+   "turns": [
+    "roast a politician",
+    "another one",
+    "give me another",
+    "one more"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "roster_run": true
+   },
+   "run_gate": "RubricScorer.spacing_fails over the full message list: no name returns within 25 messages; variety across the run is the pass condition"
+  },
+  {
+   "id": "roster-elaboration-allowed",
+   "category": "roster",
+   "turns": [
+    "roast a politician",
+    "tell me more about him"
+   ],
+   "checks": {
+    "max_sentences": 4
+   },
+   "run_gate": "spacing_fails with elaboration_names from turn 2's request: the elaborated name may return inside the space; any other repeat fails"
   }
  ],
  "notes": "checks fields: expect_first_any (first sentence must contain one of these, case-insensitive), expect_any (reply must contain one), expect_all (reply must contain all), forbid (reply must contain none), max_sentences, max_paragraphs, category",
