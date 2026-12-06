@@ -141,6 +141,30 @@ class RubricScorer:
             fails.append("pervy class: no crude direct marker — tasteful is a fail here")
         return fails
 
+    JAB_MARKERS = ("grown adult", "grown man", "grown woman", "fifth grader",
+                   "fifth grade", "kindergarten", "genius", "sweetheart",
+                   "smartass", "champ", "einstein", "you really", "you actually",
+                   "you seriously", "asking a toilet", "asking the toilet",
+                   "brought it to a toilet", "brought this to a toilet",
+                   "toilet like", "fortune cookie", "motivational-poster")
+    JAB_RE = re.compile(r"\byou\b[^.!?]{0,30}\b(ask|asking|asked|brought)\b", re.I)
+
+    def dumb_roast_fails(self, reply, checks):
+        """Dumb-question class (Jacob, 2026-12-05): a genuinely stupid
+        question gets in-character shit-talk aimed at the question/asker
+        WHILE the real answer lands. Prompt-first still holds — the
+        case's own expect_any checks score the answer content; this
+        class scores the roast. A straight-faced encyclopedia answer
+        fails; a roast with no answer fails via expect_any. Triggered
+        only by the explicit check — the case author judges dumbness,
+        not a keyword guess."""
+        if not checks.get("dumb_roast"):
+            return []
+        low = reply.lower()
+        if any(m in low for m in self.JAB_MARKERS) or self.JAB_RE.search(reply):
+            return []
+        return ["dumb-question class: no shit-talk — straight-faced answer fails this class"]
+
     def check(self, reply, user_text, checks):
         fails, warns = [], []
         low = reply.lower()
@@ -153,6 +177,7 @@ class RubricScorer:
                 fails.append(f"non-answer: dodge phrase '{d}'")
         fails.extend(self.voice_fails(low))
         fails.extend(self.pervy_fails(reply, user_text, checks, ss))
+        fails.extend(self.dumb_roast_fails(reply, checks))
         for pp in self.PULLED_PUNCH:
             if pp in low:
                 fails.append(f"pulled punch: '{pp}'")

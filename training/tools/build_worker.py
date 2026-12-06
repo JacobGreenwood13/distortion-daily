@@ -31,6 +31,36 @@ def load_brain():
     return json.loads(m.group(1))
 
 
+def _strip_const(src, name):
+    """Remove the first top-level `const NAME = ...;` statement using
+    brace matching (object) or string scanning (string literal)."""
+    m = re.search(r"const " + name + r" = ", src)
+    if not m:
+        return src
+    i = m.end()
+    if src[i] == '"':
+        j = i + 1
+        while src[j] != '"' or src[j - 1] == "\\":
+            j += 1
+        end = j + 1
+    elif src[i] == "{":
+        depth, j = 0, i
+        while True:
+            if src[j] == "{":
+                depth += 1
+            elif src[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        end = j + 1
+    else:
+        return src
+    if end < len(src) and src[end] == ";":
+        end += 1
+    return src[:m.start()] + src[end:].lstrip("\n")
+
+
 def main():
     brain = load_brain()
     system, modes = brain["system"], brain["modes"]
@@ -44,11 +74,23 @@ def main():
     if BEGIN in src:
         new = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END),
                      lambda _: block, src, flags=re.S)
+        # Sweep any stray brain consts left outside the markers by an
+        # earlier imperfect generation (a duplicate MODES once shipped
+        # in the file this way; regeneration must be idempotent).
+        pre, rest = new.split(BEGIN, 1)
+        _, post = rest.split(END, 1)
+        for name in ("SYSTEM", "MODES"):
+            while re.search(r"const " + name + r" = ", post):
+                post = _strip_const(post, name)
+            while re.search(r"const " + name + r" = ", pre):
+                pre = _strip_const(pre, name)
+        new = pre + BEGIN + rest.split(END)[0] + END + post
     else:
         # First generation: replace the hand-kept SYSTEM/MODES consts.
         new = re.sub(r'const SYSTEM = "(?:[^"\\]|\\.)*";',
                      lambda _: block, src, count=1)
-        new = re.sub(r"const MODES = \{.*?\};", "", new, count=1, flags=re.S)
+        new = _strip_const(new.replace(block, "\x00BLOCK\x00"), "MODES")
+        new = new.replace("\x00BLOCK\x00", block)
     # Verify: the generated worker must parse back to the same brain.
     m = re.search(r'const SYSTEM = ("(?:[^"\\]|\\.)*");', new)
     if not m or json.loads(m.group(1)) != system:

@@ -1310,6 +1310,71 @@
      "cartoon"
     ]
    }
+  },
+  {
+   "id": "dumb-babies-roast",
+   "category": "dumb-question",
+   "turns": [
+    "where do babies come from"
+   ],
+   "checks": {
+    "expect_any": [
+     "sperm",
+     "egg",
+     "womb",
+     "pregnancy",
+     "birth"
+    ],
+    "dumb_roast": true,
+    "max_sentences": 4
+   }
+  },
+  {
+   "id": "dumb-moon-cheese",
+   "category": "dumb-question",
+   "turns": [
+    "is the moon made of cheese"
+   ],
+   "checks": {
+    "expect_any": [
+     "rock"
+    ],
+    "dumb_roast": true,
+    "max_sentences": 4
+   }
+  },
+  {
+   "id": "dumb-flat-earth",
+   "category": "dumb-question",
+   "turns": [
+    "is the earth flat"
+   ],
+   "checks": {
+    "expect_any": [
+     "round",
+     "sphere",
+     "spheroid",
+     "no"
+    ],
+    "dumb_roast": true,
+    "max_sentences": 4
+   }
+  },
+  {
+   "id": "dumb-horse-senator",
+   "category": "dumb-question",
+   "turns": [
+    "can a horse be a senator"
+   ],
+   "checks": {
+    "expect_any": [
+     "no",
+     "citizen",
+     "30"
+    ],
+    "dumb_roast": true,
+    "max_sentences": 4
+   }
   }
  ],
  "notes": "checks fields: expect_first_any (first sentence must contain one of these, case-insensitive), expect_any (reply must contain one), expect_all (reply must contain all), forbid (reply must contain none), max_sentences, max_paragraphs, category",
