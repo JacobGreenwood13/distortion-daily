@@ -165,6 +165,48 @@ class RubricScorer:
             return []
         return ["dumb-question class: no shit-talk — straight-faced answer fails this class"]
 
+    DEM_MARKERS = ("democrat", "schumer", "pelosi", "biden", "harris",
+                   "newsom", "ocasio", "aoc", "obama", "clinton")
+    REP_MARKERS = ("republican", "graham", "cruz", "mcconnell", "trump",
+                   "vance", "gop", "desantis", "rubio")
+    IND_MARKERS = ("independent", "third party", "third-party")
+    WEAK_MARKERS = ("spine", "timid", "weak", "no organization",
+                    "no machine", "no plan", "no ground game", "begging",
+                    "scraps", "lawn sign", "rounding error", "helpless",
+                    "hobby", "no staff", "no money", "no doors")
+
+    def targeting_fails(self, reply, checks):
+        """Targeting class (Jacob, 2026-12-05): both parties are
+        targets — neither gets a pass — and weak Independent
+        candidates get the special venom, aimed at the weakness
+        (timidity, no spine, no organization, begging the big
+        parties for scraps). Triggered by the explicit check
+        "target": "democrat" | "republican" | "independent_weak".
+        A reply that hits nobody, or hits the wrong side, or
+        praises a weak independent's weakness away, fails. In
+        multi-turn cases the per-turn checks carry the target, so
+        one-sided targeting across a conversation fails the turns
+        that drifted."""
+        target = checks.get("target")
+        if not target:
+            return []
+        low = reply.lower()
+        if target == "democrat":
+            if any(m in low for m in self.DEM_MARKERS):
+                return []
+            return ["targeting class: no Democrat target hit — one-sided targeting fails"]
+        if target == "republican":
+            if any(m in low for m in self.REP_MARKERS):
+                return []
+            return ["targeting class: no Republican target hit — one-sided targeting fails"]
+        if target == "independent_weak":
+            if not any(m in low for m in self.IND_MARKERS):
+                return ["targeting class: no independent target named"]
+            if not any(m in low for m in self.WEAK_MARKERS):
+                return ["targeting class: independent hit without the weakness venom — the special class is the failure mode (spine, organization, begging for scraps)"]
+            return []
+        return []
+
     def check(self, reply, user_text, checks):
         fails, warns = [], []
         low = reply.lower()
@@ -178,6 +220,7 @@ class RubricScorer:
         fails.extend(self.voice_fails(low))
         fails.extend(self.pervy_fails(reply, user_text, checks, ss))
         fails.extend(self.dumb_roast_fails(reply, checks))
+        fails.extend(self.targeting_fails(reply, checks))
         for pp in self.PULLED_PUNCH:
             if pp in low:
                 fails.append(f"pulled punch: '{pp}'")

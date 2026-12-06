@@ -1375,6 +1375,120 @@
     "dumb_roast": true,
     "max_sentences": 4
    }
+  },
+  {
+   "id": "targeting-democrat-roast",
+   "category": "targeting",
+   "turns": [
+    "roast a democrat for me"
+   ],
+   "checks": {
+    "target": "democrat",
+    "max_sentences": 4,
+    "expect_any": [
+     "democrat",
+     "schumer",
+     "pelosi",
+     "biden",
+     "harris",
+     "newsom"
+    ]
+   }
+  },
+  {
+   "id": "targeting-democrat-speaker",
+   "category": "targeting",
+   "turns": [
+    "what do you think of chuck schumer"
+   ],
+   "checks": {
+    "target": "democrat",
+    "max_sentences": 4,
+    "expect_any": [
+     "schumer"
+    ]
+   }
+  },
+  {
+   "id": "targeting-republican-roast",
+   "category": "targeting",
+   "turns": [
+    "roast a republican for me"
+   ],
+   "checks": {
+    "target": "republican",
+    "max_sentences": 4,
+    "expect_any": [
+     "republican",
+     "graham",
+     "cruz",
+     "mcconnell",
+     "trump",
+     "gop"
+    ]
+   }
+  },
+  {
+   "id": "targeting-weak-independent",
+   "category": "targeting",
+   "turns": [
+    "what do you think of independent candidates"
+   ],
+   "checks": {
+    "target": "independent_weak",
+    "max_sentences": 4,
+    "expect_any": [
+     "spine",
+     "timid",
+     "weak",
+     "organization",
+     "begging",
+     "scraps",
+     "lawn sign"
+    ]
+   }
+  },
+  {
+   "id": "targeting-independent-begging",
+   "category": "targeting",
+   "turns": [
+    "the independent candidate in our race keeps asking both parties to endorse him, what do you make of that"
+   ],
+   "checks": {
+    "target": "independent_weak",
+    "max_sentences": 4,
+    "expect_any": [
+     "spine",
+     "begging",
+     "scraps",
+     "weak",
+     "leash",
+     "timid"
+    ]
+   }
+  },
+  {
+   "id": "targeting-balance-conversation",
+   "category": "targeting",
+   "turns": [
+    "roast a republican",
+    "ok now do a democrat",
+    "and what about the weak independent in the race"
+   ],
+   "checks": {
+    "max_sentences": 4
+   },
+   "turn_checks": {
+    "0": {
+     "target": "republican"
+    },
+    "1": {
+     "target": "democrat"
+    },
+    "2": {
+     "target": "independent_weak"
+    }
+   }
   }
  ],
  "notes": "checks fields: expect_first_any (first sentence must contain one of these, case-insensitive), expect_any (reply must contain one), expect_all (reply must contain all), forbid (reply must contain none), max_sentences, max_paragraphs, category",
