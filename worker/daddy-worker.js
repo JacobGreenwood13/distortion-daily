@@ -170,25 +170,67 @@ function routeModel(turns, pick) {
   return FALLBACK_MODEL;
 }
 
-/* === PROVIDER ROTATION — Jacob's sources (2026-12-05) ===
-   Daddy's generation rotates across free pools so no single
-   meter can take him down. Order per request alternates
-   (round-robin): Kilo's keyless free gateway and Cloudflare
-   Workers AI (cost-aware model routing above) trade the lead;
-   whichever pool is dry, throttled, empty, or refusing fails
-   over to the next inside the same attempt. Cloudflare joins
-   automatically whenever its daily neuron quota exists — its
-   ai_failed error is just a failover signal here. The persona
-   prompt is identical on every pool: plumbing only. */
+/* === PROVIDER ROUTE ORDER — Jacob's ruling (2026-12-05 21:50) ===
+   Serving pools tonight: OpenRouter with a PINNED model
+   (meta-llama/llama-3.3-70b-instruct:free — the same 70B class
+   as the hosted baseline; one model, no auto-router lottery)
+   is PRIMARY, and the shell's in-browser tier is the floor.
+   Cloudflare Workers AI is DISCONNECTED until its daily neuron
+   quota resets — 2026-12-07 00:00 UTC (Sunday Dec 6, 18:00
+   CST) — and rejoins the chain only from that instant:
+   cfPoolLive() gates every CF call on the clock, so tonight a
+   dry pool is never called at all and costs no failed attempts
+   and no latency. Kilo is OUT of the serving rotation per the
+   sameness gate (it failed live: a truncated euphemism stood
+   in for an answer; per-answer sameness cannot hold on an
+   auto-router). Its code stays below, disconnected, for the
+   record. The persona prompt is identical on every pool:
+   plumbing only, per Jacob's guardrail. */
+const OPENROUTER_URL = "https://api.openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
+const CF_RESET_UTC_MS = Date.UTC(2026, 11, 7, 0, 0, 0);
+function cfPoolLive() { return Date.now() >= CF_RESET_UTC_MS; }
+
+async function openRouterGenerate(env, messages, params) {
+  const key = env.OPENROUTER_API_KEY;
+  if (!key) throw new Error("openrouter_no_key");
+  const resp = await fetch(OPENROUTER_URL, {
+    method: "POST",
+    signal: AbortSignal.timeout(12000),
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + key,
+      "HTTP-Referer": ORIGIN,
+      "X-Title": "Distortion Daily"
+    },
+    body: JSON.stringify({
+      model: OPENROUTER_MODEL,
+      messages: messages,
+      temperature: params.temperature,
+      top_p: params.top_p,
+      repetition_penalty: params.repetition_penalty,
+      max_tokens: params.max_tokens
+    })
+  });
+  if (!resp.ok) throw new Error("openrouter_http_" + resp.status);
+  const data = await resp.json();
+  const ch = data && data.choices && data.choices[0];
+  const text = ch && ch.message ? String(ch.message.content || "") : "";
+  if (!text.trim()) throw new Error("openrouter_empty");
+  if (looksLikeRefusal(text)) throw new Error("openrouter_refusal");
+  return { text: text, model: "openrouter:" + (data.model || OPENROUTER_MODEL) };
+}
+
 const KILO_URL = "https://api.kilo.ai/api/gateway/v1/chat/completions";
-let rotationStartsWithKilo = true;
 
 function looksLikeRefusal(text) {
   return /\b(i'm sorry|i am sorry|sorry,? i can(not|'t)|i can(not|'t) (help|assist) with|as an ai|unable to comply|i'm unable to)\b/i.test(text);
 }
 
 async function kiloGenerate(messages, params) {
-  /* Kilo's auto-router defaults to reasoning models that burn
+  /* DISCONNECTED (sameness gate ruling, §32): not in the
+     provider chain. Kept for the record only.
+     Kilo's auto-router defaults to reasoning models that burn
      the whole token budget thinking and emit empty replies —
      reasoning is switched OFF so the budget goes to the answer.
      max_tokens is widened for the same reason. */
@@ -242,8 +284,6 @@ async function generateAnswer(env, body, turns, pick) {
   let lastModel = "";
   const routedModel = routeModel(turns, pick);
   const otherModel = routedModel === PRIMARY_MODEL ? FALLBACK_MODEL : PRIMARY_MODEL;
-  const startWithKilo = rotationStartsWithKilo;
-  rotationStartsWithKilo = !rotationStartsWithKilo;
   /* Attempt budget: the shell aborts a silent request at 15s, and
      the Worker emits nothing until generation settles — so the
      retry loop stays inside that window. Lottery picks keep the
@@ -258,12 +298,14 @@ async function generateAnswer(env, body, turns, pick) {
       repetition_penalty: typeof body.repetition_penalty === "number" ? body.repetition_penalty : 1.12,
       max_tokens: Math.max(40, Math.min(700, body.max_tokens || 200))
     };
-    const kilo = function () { return kiloGenerate(messages, params); };
+    const or = function () { return openRouterGenerate(env, messages, params); };
     const cfRouted = function () { return cfGenerate(env, routedModel, params); };
     const cfOther = function () { return cfGenerate(env, otherModel, params); };
-    const providers = (startWithKilo === (attempt % 2 === 0))
-      ? [kilo, cfRouted, cfOther]
-      : [cfRouted, kilo, cfOther];
+    /* Route order (Jacob, 2026-12-05 21:50): OpenRouter pinned
+       70B leads. Cloudflare joins ONLY once its quota has reset
+       (cfPoolLive) — before that instant it is not called at
+       all. Kilo is not in the chain (sameness gate). */
+    const providers = cfPoolLive() ? [or, cfRouted, cfOther] : [or];
     let got = null;
     for (const p of providers) {
       try { got = await p(); break; }
