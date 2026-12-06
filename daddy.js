@@ -507,7 +507,7 @@ function probeWebGPU(nav){
    before its first fetch — the empty-bubble defect.) */
 function tokenCapFor(tierIdx, isLong){
   var tier = (tierIdx != null && tierIdx >= 0 && ENGINE_TIERS[tierIdx]) ||
-             { maxTokens: 200, maxTokensLong: 700 };
+             { maxTokens: 150, maxTokensLong: 150 };
   return isLong ? tier.maxTokensLong : tier.maxTokens;
 }
 
@@ -992,7 +992,7 @@ function loadBrainFile(cb){
     if (!done){ done = true; cb(false); }
   }, DN_TIMEOUTS.brainLoadMs);
   var s = document.createElement('script');
-  s.src = "daddy-brain.js?v=17";
+  s.src = "daddy-brain.js?v=18";
   s.onload = function(){ if (!done){ done = true; clearTimeout(timer); cb(!!window.DN_BRAIN); } };
   s.onerror = function(){ if (!done){ done = true; clearTimeout(timer); cb(false); } };
   document.head.appendChild(s);

@@ -125,15 +125,15 @@ console.log('HOSTED EMPTY-CONTENT TESTS PASS');
 // --- token budgets: the hosted tier (-1) must resolve its own caps,
 //     never ENGINE_TIERS[-1] (the empty-bubble defect: -1 is truthy,
 //     so (tier || 1) kept -1 and tokenCap threw before any fetch) ---
-assert.strictEqual(M.tokenCapFor(-1, false), 200);
-assert.strictEqual(M.tokenCapFor(-1, true), 700);
+assert.strictEqual(M.tokenCapFor(-1, false), 150);
+assert.strictEqual(M.tokenCapFor(-1, true), 150);
 assert.strictEqual(M.tokenCapFor(0, false), 88);
 assert.strictEqual(M.tokenCapFor(0, true), 330);
 assert.strictEqual(M.tokenCapFor(1, false), 130);
 assert.strictEqual(M.tokenCapFor(2, false), 200);
 assert.strictEqual(M.tokenCapFor(2, true), 700);
-assert.strictEqual(M.tokenCapFor(null, false), 200);
-assert.strictEqual(M.tokenCapFor(undefined, true), 700);
+assert.strictEqual(M.tokenCapFor(null, false), 150);
+assert.strictEqual(M.tokenCapFor(undefined, true), 150);
 console.log('TOKEN-CAP TESTS PASS');
 
 // --- hard timeouts are specified constants, all finite ---
