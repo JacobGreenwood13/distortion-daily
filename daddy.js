@@ -195,7 +195,7 @@ PersonalityProfile.prototype.promptBlock = function(){
   var prof = {
     heavy: "they swear constantly — match them: crude, full-strength profanity, no softening",
     light: "they swear a little — swear at their level, present but not maxed",
-    clean: "they keep it clean — match that on plain topics (dry wit over crude words), but roasts, insults, and Congress still get cursed at: that is house style, not their register",
+    clean: "they keep it clean — match that on plain topics (dry wit over crude words), but roasts, insults, and Congress still get cursed at, and attraction questions still get the full pervert register, crude and direct: that is house style, not their register",
     unread: ""
   }[this.profanityLevel()];
   var pace = {
@@ -847,6 +847,18 @@ function startReveal(p){
     var jr = jarEl.getBoundingClientRect();
     quillEl.style.left = (jr.left - pr.left + jr.width * 0.35) + 'px';
     quillEl.style.top = (jr.top - pr.top - 10) + 'px';
+    /* Dip pacing (§41): the dip itself is Jacob's design and
+       stays — the quill travels to the inkwell after every 3
+       words. Its COST is now paced to the reply: the fixed
+       400+200ms pause charged ~600ms per dip, so a 28-word reply
+       paid ~5.4s of pure pause and the panel's render time blew
+       the speed law even when generation took 2s. The pause now
+       splits a ~1.2s total dip budget across the reply's dips —
+       the gesture reads the same, the bill scales with length. */
+    var words = target ? target.split(/\s+/).filter(Boolean).length : 0;
+    var dips = Math.max(1, Math.floor(words / 3));
+    var each = Math.max(100, Math.min(600, Math.round(1200 / dips)));
+    var outMs = Math.round(each * 2 / 3), inMs = each - outMs;
     setTimeout(function(){
       if (done) return;
       quillEl.style.top = (jr.top - pr.top + 3) + 'px';
@@ -854,8 +866,8 @@ function startReveal(p){
         if (done) return;
         quillEl.classList.add('writing');
         resume();
-      }, 200);
-    }, 400);
+      }, inMs);
+    }, outMs);
   }
   function step(){
     if (done) return;
@@ -1653,6 +1665,24 @@ function dnLotteryDirective(userText) {
   var flat = dnLotFlat();
   if (!flat.length) return null;
   if (dnLotNamesIn(flat, userText).length) return null; /* visitor named him */
+  /* Explicit party ask (§41, mirrors the Worker): naming a party
+     names the target class — the draw restricts to that pool and
+     the alternation rule yields to the visitor's words. */
+  var explicitPool = null, explicitPos = -1;
+  var poolWords = {
+    democrat: [" democrat ", " democrats ", " democratic "],
+    republican: [" republican ", " republicans ", " gop "],
+    independent: [" independent ", " independents ", " libertarian ",
+                  " libertarians ", " third party "]
+  };
+  DN_LOT_POOLS.forEach(function (p) {
+    poolWords[p].forEach(function (w) {
+      var idx = low.indexOf(w);
+      if (idx >= 0 && (explicitPos < 0 || idx < explicitPos)) {
+        explicitPool = p; explicitPos = idx;
+      }
+    });
+  });
   var spent = {}, lastPool = null, i, f;
   for (i = 0; i < conv.messages.length; i++) {
     f = dnLotNamesIn(flat, conv.messages[i].content);
@@ -1660,7 +1690,7 @@ function dnLotteryDirective(userText) {
     if (conv.messages[i].role === "assistant" && f.length) lastPool = f[0].entry.pool;
   }
   var pools = DN_LOT_POOLS.filter(function (p) { return p !== lastPool; });
-  var pool = pools[Math.floor(Math.random() * pools.length)];
+  var pool = explicitPool || pools[Math.floor(Math.random() * pools.length)];
   var cands = flat.filter(function (e) { return e.pool === pool && !spent[e.name]; });
   if (!cands.length) cands = flat.filter(function (e) { return e.pool === pool; });
   if (!cands.length) return null;

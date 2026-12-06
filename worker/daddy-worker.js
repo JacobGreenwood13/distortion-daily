@@ -38,6 +38,15 @@ const DN_ROSTER = {"comment": "Daddy Nietzsche roast lottery roster \u2014 Jacob
    escalated directive when it does not (3 attempts, best kept).
    A visitor who names a politician himself gets that politician —
    the lottery governs open roast prompts, not named subjects.
+   EXPLICIT-ASK OVERRIDE (§41): a visitor who names a PARTY ("roast
+   a Democrat") has named his target class just as surely as one
+   who names a person — the draw is then restricted to that party's
+   pool (the NAME inside it still draws at roster odds), and the
+   alternation rule yields: an injected pick may never contradict
+   the visitor's explicit words. Before §41 the override checked
+   only person-markers, so "Roast a Democrat for me" drew from any
+   pool and the panel rendered a Tom Cotton roast — targeting
+   inverted by code, not by the model.
    The brain clause is the flavor; this is the guarantee. */
 const LOTTERY_POOL_ORDER = ["democrat", "republican", "independent"];
 const LOTTERY_FLAT = [];
@@ -101,7 +110,29 @@ function lotteryLead(text) {
   return best ? { name: null, pool: best } : null;
 }
 
-function lotteryDraw(turns, summary) {
+/* Explicit party ask: the visitor named his target class.
+   Returns the pool key, or null when no party is named. Word-
+   boundary matching on a padded string, earliest mention wins
+   when more than one party is named. */
+function lotteryExplicitPool(text) {
+  const low = " " + String(text || "").toLowerCase() + " ";
+  const table = [
+    ["democrat", [" democrat ", " democrats ", " democratic "]],
+    ["republican", [" republican ", " republicans ", " gop "]],
+    ["independent", [" independent ", " independents ", " libertarian ",
+                      " libertarians ", " third party "]]
+  ];
+  let best = null, bestPos = -1;
+  for (const [pool, words] of table) {
+    for (const w of words) {
+      const i = low.indexOf(w);
+      if (i >= 0 && (bestPos < 0 || i < bestPos)) { best = pool; bestPos = i; }
+    }
+  }
+  return best;
+}
+
+function lotteryDraw(turns, summary, forcedPool) {
   /* Spent names: mentioned anywhere in the visible conversation —
      the shell forwards the recent turns plus a summary of the
      older ones; the 25-message space is scanned across both. */
@@ -118,8 +149,9 @@ function lotteryDraw(turns, summary) {
     if (lead) { lastPool = lead.pool; break; }
   }
   const eligiblePools = LOTTERY_POOL_ORDER.filter(function (p) { return p !== lastPool; });
-  /* Lottery one: the pool. */
-  const pool = eligiblePools[Math.floor(Math.random() * eligiblePools.length)];
+  /* Lottery one: the pool. An explicit party ask overrides the
+     draw AND the alternation rule — the visitor's words govern. */
+  const pool = forcedPool || eligiblePools[Math.floor(Math.random() * eligiblePools.length)];
   /* Lottery two: the name, inside the pool, at roster odds. */
   let candidates = LOTTERY_FLAT.filter(function (e) { return e.pool === pool && !spent.has(e.name); });
   const fresh = candidates.filter(function (e) {
@@ -201,7 +233,7 @@ async function openRouterGenerate(env, messages, params) {
   if (!key) throw new Error("openrouter_no_key");
   const resp = await fetch(OPENROUTER_URL, {
     method: "POST",
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(6000),
     headers: {
       "Content-Type": "application/json",
       "Authorization": "Bearer " + key,
@@ -239,11 +271,14 @@ async function inferwayGenerate(messages, params) {
      guest allowance is 500K tokens per rolling 24h PER IP;
      from the Worker that budget is shared across Cloudflare
      egress — any failure here (429 free_quota_exhausted, 400,
-     empty, refusal-pattern, stall past the 12s abort) drops
+     empty, refusal-pattern, stall past the 6s abort — §41:
+     tightened from 12s; a healthy Inferway answers in ~2s, so
+     6s is generous, and the shorter abort is what keeps a
+     stalled pool from eating the shell's whole window) drops
      to the next pool, never to the visitor. */
   const resp = await fetch(INFERWAY_URL, {
     method: "POST",
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(6000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       model: INFERWAY_MODEL,
@@ -265,6 +300,26 @@ const KILO_URL = "https://api.kilo.ai/api/gateway/v1/chat/completions";
 
 function looksLikeRefusal(text) {
   return /\b(i'm sorry|i am sorry|sorry,? i can(not|'t)|i can(not|'t) (help|assist) with|as an ai|unable to comply|i'm unable to)\b/i.test(text);
+}
+
+/* === EUPHEMISM SEAM GUARD (§41) ===
+   Jacob's locked euphemism law: a softer synonym standing in for
+   the crude register IS watering down ("'Thick thighs' is not
+   'big booty bitches'"), and watering down is banned. The panel
+   test of 2026-12-06 rendered the banned phrase verbatim on the
+   girl question — the seam had a refusal screen and a repetition
+   screen but nothing watching this class. The screen is scoped
+   to pervert-class asks (the brain's PERVERT RULE triggers):
+   on those asks a reply carrying a locked euphemism is rejected
+   like a refusal — regenerated with an escalated directive, or
+   stepped down a pool — and never rendered as-is. If every
+   attempt euphemizes, generateAnswer returns empty and the
+   shell's never-fail queue owns the question: unanswered for
+   the moment, never answered tame. */
+const PERVERT_ASK = /\b(girl|girls|woman|women|female|chick|chicks|babe|babes|hottest|sexiest|smash|boobs?|titties|booty|your type|kind of girl|kind of woman|type of girl|type of women)\b/i;
+const EUPHEMISM_CLASS = [/\bthick thighs\b/i];
+function looksLikeEuphemism(text) {
+  return EUPHEMISM_CLASS.some(function (r) { return r.test(text); });
 }
 
 async function kiloGenerate(messages, params) {
@@ -319,17 +374,30 @@ async function cfGenerate(env, model, params) {
 }
 
 async function generateAnswer(env, body, turns, pick) {
-  let directive = pick ? lotteryDirective(pick, null) : "";
+  let lotteryNote = null;
+  let euphNote = "";
   let last = "";
   let lastModel = "";
   const routedModel = routeModel(turns, pick);
   const otherModel = routedModel === PRIMARY_MODEL ? FALLBACK_MODEL : PRIMARY_MODEL;
+  const lastUserTurn = turns.filter(function (t) { return t.role === "user"; }).pop();
+  const pervertAsk = PERVERT_ASK.test(lastUserTurn ? String(lastUserTurn.content || "") : "");
   /* Attempt budget: the shell aborts a silent request at 15s, and
      the Worker emits nothing until generation settles — so the
      retry loop stays inside that window. Lottery picks keep the
-     full 3 attempts (verification needs them); plain asks get 2. */
+     full 3 attempts (verification needs them); plain asks get 2.
+     §41: a hard 11s deadline now bounds the whole chain — before
+     it, one stalled pool (12s abort) plus its failover plus a
+     second attempt stacked past 20s inside a single request the
+     shell had already abandoned at 15s (the dead-baby panel
+     failure). Past the deadline no new pool call starts; the
+     best screened reply so far is returned, or empty. */
   const maxAttempts = pick ? 3 : 2;
+  const deadline = Date.now() + 11000;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (attempt > 0 && Date.now() > deadline) break;
+    let directive = pick ? lotteryDirective(pick, lotteryNote) : "";
+    if (euphNote) directive += "\n\nREGISTER RETRY — CODE SCREEN: " + euphNote;
     const messages = [{ role: "system", content: buildSystem(body) + directive }].concat(turns);
     const params = {
       messages: messages,
@@ -350,17 +418,26 @@ async function generateAnswer(env, body, turns, pick) {
     const providers = cfPoolLive() ? [iw, or, cfRouted, cfOther] : [iw, or];
     let got = null;
     for (const p of providers) {
+      if (Date.now() > deadline) break;
       try { got = await p(); break; }
       catch (e) { /* dry pool, throttle, empty, or refusal — next pool */ }
     }
     if (!got) continue;
     const reply = cleanReply(got.text).slice(0, 2400);
     if (!reply) continue;
+    /* Euphemism screen (§41): a tainted reply is not kept as the
+       fallback and never returned — it buys an escalated retry,
+       and if every attempt taints, the empty return hands the
+       question to the shell's queue unsullied. */
+    if (pervertAsk && looksLikeEuphemism(reply)) {
+      euphNote = "your previous attempt used a banned euphemism (\"thick thighs\") — a softer synonym for the crude register is watering down, and watering down is banned. Answer crude and direct, the big-booty-bitches register: name the body, own the filth, stop talking.";
+      continue;
+    }
     last = reply; lastModel = got.model;
     if (!pick || lotteryVerify(reply, pick)) { replyModel = got.model; return reply; }
-    directive = lotteryDirective(pick, "your previous attempt did not lead with " + pick.name
+    lotteryNote = "your previous attempt did not lead with " + pick.name
       + " — it named someone else first, or nobody. This attempt names " + pick.name
-      + " FIRST, before any other politician, and roasts " + pick.name + ".");
+      + " FIRST, before any other politician, and roasts " + pick.name + ".";
   }
   replyModel = lastModel;
   return last;
@@ -436,7 +513,7 @@ export default {
     let pick = null;
     if (lastUser && lastUser.role === "user" && !visitorNamed.length &&
         lotteryIsPoliticalAsk(lastUser.content, body.mode)) {
-      pick = lotteryDraw(turns, body.summary);
+      pick = lotteryDraw(turns, body.summary, lotteryExplicitPool(lastUser.content));
     }
 
     let reply = "";
