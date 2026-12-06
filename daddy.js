@@ -596,6 +596,10 @@ var css = [
 "#dn-chips{display:flex;flex-wrap:wrap;gap:.3rem;padding:0 .6rem .55rem}",
 "#dn-chips button{padding:.1rem .55rem .2rem;border:1px solid #6d5636;border-radius:3px;background:rgba(255,250,232,.4);color:#0d0906;font:inherit;font-size:1.06rem;cursor:pointer}",
 "#dn-chips button.on{background:#0d0906;color:#f4e8c6}",
+"#dn-brainrow{display:flex;align-items:center;gap:.3rem;padding:0 .6rem .45rem}",
+"#dn-brainrow span{font-size:1.02rem;letter-spacing:.03em;color:#7d1f24;margin-right:.15rem}",
+"#dn-brainrow button{padding:.05rem .5rem .15rem;border:1px solid #6d5636;border-radius:3px;background:rgba(255,250,232,.4);color:#0d0906;font:inherit;font-size:1.02rem;cursor:pointer}",
+"#dn-brainrow button.on{background:#0d0906;color:#f4e8c6}",
 "#dn-jar{position:absolute;right:10px;bottom:8px;width:44px;height:40px;pointer-events:none;z-index:3}",
 "#dn-jar .glass{position:absolute;left:5px;bottom:0;width:34px;height:28px;border-radius:5px 5px 9px 9px;background:linear-gradient(115deg,rgba(70,90,110,.55) 0%,rgba(30,38,52,.85) 38%,rgba(12,14,22,.95) 70%,rgba(50,60,80,.6) 100%);box-shadow:inset 0 3px 5px rgba(200,220,255,.35),inset 0 -6px 8px rgba(0,0,0,.65),2px 3px 5px rgba(20,12,4,.4)}",
 "#dn-jar .ink{position:absolute;left:9px;top:8px;width:26px;height:9px;border-radius:50%;background:radial-gradient(ellipse at 38% 35%,#3a4666 0%,#131828 55%,#05070e 100%);box-shadow:inset 0 1px 2px rgba(160,180,230,.5)}",
@@ -622,6 +626,11 @@ wrap.innerHTML =
     '<div id="dn-head"><b>Daddy Nietzsche</b><span>professional toilet connoisseur</span></div>' +
     '<div id="dn-log" aria-live="polite"></div>' +
     '<form id="dn-form"><input id="dn-input" type="text" placeholder="Ask Daddy Nietzsche anything..." autocomplete="off" maxlength="500"><button type="submit">Flush</button></form>' +
+    '<div id="dn-brainrow"><span>Brain</span>' +
+      '<button type="button" data-brain="auto">Auto</button>' +
+      '<button type="button" data-brain="hosted">Hosted</button>' +
+      '<button type="button" data-brain="device">On-device</button>' +
+    '</div>' +
     '<div id="dn-chips">' +
       '<button type="button" data-mode="campaign">Campaign pitch</button>' +
       '<button type="button" data-mode="philosophy">Philosophy</button>' +
@@ -911,6 +920,24 @@ var memory = new MemoryStore();
 var conv = new Conversation(memory);
 var guard = new RepetitionGuard();
 var mode = null;
+/* ---------- brain switch (Jacob, 2026-12-05) ----------
+   A manual three-state control in the panel: Auto (the cascade
+   as built), Hosted (the Worker brain only), On-device (the
+   local WebGPU brain only). The choice is a UI preference, so
+   it persists per-device in localStorage — the one exception to
+   this shell's no-persistence rule, and it stores nothing about
+   the visitor, only which brain they picked. modeEpoch
+   invalidates any cascade run started under a previous setting:
+   a brain that lands after a switch is discarded when its kind
+   no longer matches, never silently adopted. */
+var DN_BRAIN_KEY = "dn-brain-mode";
+var brainMode = "auto";
+try {
+  var savedBrain = localStorage.getItem(DN_BRAIN_KEY);
+  if (savedBrain === "hosted" || savedBrain === "device") brainMode = savedBrain;
+} catch (e) {}
+var modeEpoch = 0;
+var cascadeSeq = 0;
 var llmEngine = null, llmState = "idle";   /* idle|loading|ready|failed */
 var pendingQueue = [];
 
@@ -1201,22 +1228,27 @@ function makeHostedEngine(){
 
 function ensureEngine(){
   if (llmState === "ready" || llmState === "loading") return;
+  var epoch = modeEpoch;
+  var seq = ++cascadeSeq;
   llmState = "loading";
   loadBrainFile(function(okBrain){
+    if (epoch !== modeEpoch) return restartCascade();
     if (!okBrain){
       llmState = "failed";
       setStatus("The brain scroll itself did not load — check the connection; I keep reaching for it.");
       return;
     }
+    if (brainMode === "hosted"){ tryHosted(); return; }
     /* Tier 1 — the in-browser brain. Capable devices run Daddy
        locally: no server generation call, no quota, no cap. The
        smallest viable model (1.5B) loads FIRST — the 3B load is
        what killed Jacob's Chrome tab, so nothing heavier is
        attempted at first contact. */
     probeWebGPU().then(function(probe){
+      if (epoch !== modeEpoch) return restartCascade();
       if (probe === 'ok'){
         /* CONTACT track: the 1.5B graphics brain. */
-        runTierList(CONTACT_ORDER, 0, 0, true, onContact, tryHosted);
+        runTierList(CONTACT_ORDER, 0, 0, true, onContact, afterLocal);
       } else {
         /* The page context granted no adapter. Conclusion NOT drawn:
            a worker has its own GPU view, so the 1.5B gets one
@@ -1228,12 +1260,21 @@ function ensureEngine(){
         }).then(function(engine){
           try { engine.__tier = 2; } catch (e) {}
           onContact(engine);
-        }).catch(tryHosted);
+        }).catch(afterLocal);
       }
     });
+    /* Local tiers exhausted: Auto falls through to the hosted
+       brain; On-device mode stays on-device and says so plainly. */
+    function afterLocal(){
+      if (brainMode === "device") return onDeviceNoContact();
+      tryHosted();
+    }
     /* Tier 2 — the hosted Worker brain: devices with no GPU path,
-       and recovery when the local brain cannot load or dies. */
+       and recovery when the local brain cannot load or dies. In
+       Hosted mode it is the ONLY tier: a dead hosted brain is
+       reported on the panel, never silently swapped for local. */
     function tryHosted(){
+      if (epoch !== modeEpoch) return restartCascade();
       if (DN_WORKER_URL && !deadTiers[-1]){
         llmEngine = makeHostedEngine();
         llmState = "ready";
@@ -1241,14 +1282,40 @@ function ensureEngine(){
         drainQueue();
         return;
       }
+      if (brainMode === "hosted") return onHostedDown();
       onNoContact();
     }
   });
+  function restartCascade(){
+    /* Only the newest run may restart itself: a stale callback
+       from a superseded run dies quietly instead of spawning a
+       second cascade alongside its replacement. */
+    if (seq !== cascadeSeq) return;
+    llmState = "idle";
+    ensureEngine();
+  }
   function onContact(engine){
+    if (epoch !== modeEpoch){
+      try { if (engine.__kill) engine.__kill(); } catch (e) {}
+      return restartCascade();
+    }
     llmEngine = engine; llmState = "ready";
     setStatus(null);
     drainQueue();
     scheduleUpgrade();
+  }
+  function onHostedDown(){
+    llmState = "failed";
+    setStatus("My hosted brain is unreachable right now — your words stay queued and I keep reaching for it. The switch above can put me on the on-device brain instead.");
+    scheduleRevival();
+  }
+  function onDeviceNoContact(){
+    /* Wording follows the blame law: the line states what Daddy
+       cannot do in this browser, never a defect in the visitor's
+       device. Questions stay queued; revival retries local. */
+    llmState = "failed";
+    setStatus("I can't wake my on-device brain in this browser — flip the switch above to Hosted and I'll answer from the cloud. Your words stay queued either way.");
+    scheduleRevival();
   }
   function onNoContact(){
     llmState = "failed";
@@ -1311,7 +1378,7 @@ function startUpgrade(){
     llmEngine = null;
   }
   runTierList(order, 0, 0, false, function(bigEngine){
-    if (llmState !== "ready"){ try { bigEngine.__kill(); } catch (e) {} return; }
+    if (llmState !== "ready" || brainMode === "hosted"){ try { bigEngine.__kill(); } catch (e) {} return; }
     llmEngine = bigEngine;
     if (!constrained && oldEngine && oldEngine !== bigEngine){
       try { if (oldEngine.__kill) oldEngine.__kill(); } catch (e) {}
@@ -1705,6 +1772,45 @@ document.querySelectorAll('#dn-chips button').forEach(function(b){
     else handleUser('', m);
   });
 });
+
+/* ---------- brain switch wiring ----------
+   Flipping the switch persists the choice, invalidates any
+   cascade run started under the old setting (modeEpoch), and
+   tears down a live engine whose kind no longer fits — without
+   marking its tier dead, because a switch is a preference, not
+   a failure. Queued questions re-enter the cascade under the
+   new setting; a stale failure line is cleared. */
+var brainBtns = document.querySelectorAll('#dn-brainrow button');
+function paintBrainSwitch(){
+  brainBtns.forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-brain') === brainMode);
+  });
+}
+function setBrainMode(m){
+  if (m !== 'hosted' && m !== 'device') m = 'auto';
+  var changed = m !== brainMode;
+  brainMode = m;
+  try { localStorage.setItem(DN_BRAIN_KEY, m); } catch (e) {}
+  paintBrainSwitch();
+  if (!changed) return;
+  modeEpoch++;
+  if (llmEngine){
+    var t = llmEngine.__tier;
+    var fits = brainMode === 'auto' ||
+      (brainMode === 'hosted' ? t === -1 : (t != null && t >= 0));
+    if (!fits){
+      try { if (llmEngine.__kill) llmEngine.__kill(); } catch (e) {}
+      llmEngine = null;
+      if (llmState === 'ready') llmState = 'idle';
+    }
+  }
+  if (llmState === 'failed'){ llmState = 'idle'; setStatus(null); }
+  if (llmState === 'idle' && pendingQueue.length) ensureEngine();
+}
+brainBtns.forEach(function(b){
+  b.addEventListener('click', function(){ setBrainMode(b.getAttribute('data-brain')); });
+});
+paintBrainSwitch();
 
 /* Warm-up (speed rule): the brain starts loading the moment the
    page opens, not at the first click — first contact should find
