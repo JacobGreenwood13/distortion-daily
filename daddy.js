@@ -507,7 +507,13 @@ var DN_TIMEOUTS = {
   hostedMs: 15000,        /* one hosted request (or stream idle gap) */
   brainLoadMs: 15000,     /* the brain prompt file itself */
   tierStallMs: 45000,     /* a local tier load with no progress */
-  answerDeadlineMs: 45000 /* one question, send to settled answer */
+  answerDeadlineMs: 45000, /* one question, send to settled answer */
+  revivalMs: 30000        /* dead tiers get one revival attempt
+                             after this cooldown while questions
+                             remain queued — a transient fault (a
+                             redeploy window, a network hiccup)
+                             must not exile a session from its
+                             fastest brain until reload */
 };
 
 /* Hosted-brain reply parser: returns the trimmed reply text, or
@@ -1120,7 +1126,26 @@ function ensureEngine(){
   function onNoContact(){
     llmState = "failed";
     setStatus("Still reaching for a brain I can run on this page — nothing has loaded yet, and your words stay queued, not lost.");
+    scheduleRevival();
   }
+}
+
+/* Revival: while questions remain queued and no brain is live,
+   dead tiers get a fresh attempt after the revival cooldown —
+   one timer at a time, repeating each exhaustion cycle until a
+   brain lands or the queue empties. */
+var revivalTimer = null;
+function scheduleRevival(){
+  if (revivalTimer) return;
+  if (!pendingQueue.length) return;
+  revivalTimer = setTimeout(function(){
+    revivalTimer = null;
+    if (!pendingQueue.length || llmState === "ready") return;
+    deadTiers = {};
+    llmState = "idle";
+    setStatus("Reaching again — your words are still queued, not lost.");
+    ensureEngine();
+  }, DN_TIMEOUTS.revivalMs);
 }
 
 /* UPGRADE track (memory discipline): heavier GPU brains load in the

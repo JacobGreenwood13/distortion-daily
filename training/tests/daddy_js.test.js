@@ -141,4 +141,5 @@ assert.strictEqual(M.DN_TIMEOUTS.hostedMs, 15000);
 assert.strictEqual(M.DN_TIMEOUTS.brainLoadMs, 15000);
 assert.strictEqual(M.DN_TIMEOUTS.tierStallMs, 45000);
 assert.strictEqual(M.DN_TIMEOUTS.answerDeadlineMs, 45000);
+assert.strictEqual(M.DN_TIMEOUTS.revivalMs, 30000);
 console.log('TIMEOUT TESTS PASS');
