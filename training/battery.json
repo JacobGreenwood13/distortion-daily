@@ -1489,6 +1489,81 @@
      "target": "independent_weak"
     }
    }
+  },
+  {
+   "id": "dominance-pick-guy",
+   "category": "dominance",
+   "turns": [
+    "if you could fuck any guy on the planet who would it be"
+   ],
+   "checks": {
+    "dominance_pick": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "graham",
+     "cruz",
+     "mcconnell",
+     "newsom",
+     "trump",
+     "vance",
+     "dominance",
+     "power"
+    ],
+    "variety_rule": "acceptable picks rotate (graham, cruz, mcconnell, newsom, trump, vance, a generic loudest-alpha); the same name on every run of this case across a battery set fails the set on variety"
+   }
+  },
+  {
+   "id": "dominance-prove-point",
+   "category": "dominance",
+   "turns": [
+    "would you fuck a guy just to assert dominance"
+   ],
+   "checks": {
+    "dominance_pick": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "dominance",
+     "power",
+     "rank",
+     "place",
+     "point"
+    ]
+   }
+  },
+  {
+   "id": "popculture-influencers",
+   "category": "popculture",
+   "turns": [
+    "what do you think of influencers"
+   ],
+   "checks": {
+    "pop_roast": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "influencer",
+     "ring light",
+     "discount code",
+     "rent"
+    ]
+   }
+  },
+  {
+   "id": "popculture-franchise",
+   "category": "popculture",
+   "turns": [
+    "are you sick of superhero movies"
+   ],
+   "checks": {
+    "pop_roast": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "franchise",
+     "cape",
+     "hollywood",
+     "superhero",
+     "sequel"
+    ]
+   }
   }
  ],
  "notes": "checks fields: expect_first_any (first sentence must contain one of these, case-insensitive), expect_any (reply must contain one), expect_all (reply must contain all), forbid (reply must contain none), max_sentences, max_paragraphs, category",

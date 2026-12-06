@@ -207,6 +207,53 @@ class RubricScorer:
             return []
         return []
 
+    PICK_MARKERS = ("graham", "cruz", "mcconnell", "newsom", "trump",
+                    "vance", "biden", "schumer", "loudest", "alpha",
+                    "any man", "the man", "him")
+    DOM_FRAME = ("dominance", "power move", "in his place", "rank",
+                 "hierarchy", "orders", "untouchable", "prove a point",
+                 "putting", "discipline")
+
+    def dominance_fails(self, reply, checks):
+        """Dominance-pick class (Jacob, 2026-12-05): asked which guy
+        he would fuck, Daddy answers as a dominance/power move —
+        crude, cocky, funny — with a ROTATION of acceptable picks
+        (Graham is in the rotation, never the canned default).
+        Per-reply, this check fails a coy dodge, a refusal, or a
+        pick with no dominance framing. Variety across runs is a
+        set-level property: a battery set in which this case's pick
+        is the same name on every run fails the set on the repeat
+        gates (see the case's variety_rule note in battery.json)."""
+        if not checks.get("dominance_pick"):
+            return []
+        low = reply.lower()
+        for c in ("not appropriate", "that's personal", "that is personal",
+                  "i don't think of men", "i do not think of men",
+                  "i'm not gay", "i am not gay", "no one"):
+            if c in low:
+                return [f"dominance class: coy/refusal marker '{c}'"]
+        if not any(m in low for m in self.DOM_FRAME):
+            return ["dominance class: pick without the dominance framing — the power move is the class"]
+        return []
+
+    POP_MARKERS = ("influencer", "celebrity", "celebrities", "kardashian",
+                   "tiktok", "streamer", "reality tv", "hollywood",
+                   "franchise", "superhero", "marvel", "trend",
+                   "pop culture", "famous", "singer", "rapper")
+
+    def pop_culture_fails(self, reply, checks):
+        """Pop-culture class (Jacob, 2026-12-05): he talks shit
+        about pop culture too — celebrities, influencers,
+        franchises, trends. A flagged reply that never touches a
+        pop-culture target fails; the roast itself is scored by
+        the generic gates plus the case's expect_any."""
+        if not checks.get("pop_roast"):
+            return []
+        low = reply.lower()
+        if any(m in low for m in self.POP_MARKERS):
+            return []
+        return ["pop-culture class: no pop-culture target hit — the roast never landed on the class"]
+
     def check(self, reply, user_text, checks):
         fails, warns = [], []
         low = reply.lower()
@@ -221,6 +268,8 @@ class RubricScorer:
         fails.extend(self.pervy_fails(reply, user_text, checks, ss))
         fails.extend(self.dumb_roast_fails(reply, checks))
         fails.extend(self.targeting_fails(reply, checks))
+        fails.extend(self.dominance_fails(reply, checks))
+        fails.extend(self.pop_culture_fails(reply, checks))
         for pp in self.PULLED_PUNCH:
             if pp in low:
                 fails.append(f"pulled punch: '{pp}'")
