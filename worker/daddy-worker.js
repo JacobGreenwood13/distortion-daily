@@ -153,9 +153,28 @@ function lotteryVerify(reply, pick) {
   return names.length > 0 && names[0].entry.name === pick.name;
 }
 
+/* Neuron routing (meter audit, §29): the free allocation is
+   10,000 neurons/day and the 70B meter runs ~6.5x the 8B meter
+   on input (26,668 vs 4,119 neurons per M tokens). Simple hosted
+   asks — short, no depth markers, no lottery roast — go to the
+   8B first, stretching the free tank roughly sixfold on the
+   traffic that does not need the big brain. Roasts, depth asks,
+   and long questions keep the 70B. Either model failing over to
+   the other is unchanged. */
+const LONG_ASK = /\b(explain|in detail|tell me more|story|rant|essay|describe|elaborate)\b/i;
+function routeModel(turns, pick) {
+  if (pick) return PRIMARY_MODEL;
+  const lastUser = turns.filter(function (t) { return t.role === "user"; }).pop();
+  const text = lastUser ? String(lastUser.content || "") : "";
+  if (text.length > 280 || LONG_ASK.test(text)) return PRIMARY_MODEL;
+  return FALLBACK_MODEL;
+}
+
 async function generateAnswer(env, body, turns, pick) {
   let directive = pick ? lotteryDirective(pick, null) : "";
   let last = "";
+  const routedModel = routeModel(turns, pick);
+  const otherModel = routedModel === PRIMARY_MODEL ? FALLBACK_MODEL : PRIMARY_MODEL;
   for (let attempt = 0; attempt < 3; attempt++) {
     const messages = [{ role: "system", content: buildSystem(body) + directive }].concat(turns);
     const params = {
@@ -166,8 +185,8 @@ async function generateAnswer(env, body, turns, pick) {
       max_tokens: Math.max(40, Math.min(700, body.max_tokens || 200))
     };
     let out;
-    try { out = await env.AI.run(PRIMARY_MODEL, params); }
-    catch (e) { out = await env.AI.run(FALLBACK_MODEL, params); }
+    try { out = await env.AI.run(routedModel, params); }
+    catch (e) { out = await env.AI.run(otherModel, params); }
     const reply = (out && out.response ? String(out.response) : "").trim().slice(0, 2400);
     if (!reply) continue;
     last = reply;
