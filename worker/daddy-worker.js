@@ -203,6 +203,16 @@ function routeModel(turns, pick) {
 }
 
 /* === PROVIDER ROUTE ORDER — Jacob's rulings (2026-12-06) ===
+   OPENROUTER: wired at 21:49 on Dec 5 against a PINNED free
+   slug (meta-llama/llama-3.3-70b-instruct:free) and REMOVED
+   at 01:54 on Dec 6 (Jacob: OpenRouter's free tier carries no
+   Llama — "Not for free anyways" — and by his no-Llama-no-dice
+   rule it leaves the rotation). The pinned :free slug returned
+   404 from the first wiring call and never served one answer;
+   a live catalog re-read on Dec 6 (464 models) found 16
+   zero-priced free variants and ZERO free Llama slugs — every
+   Llama slug is priced. OUT of the serving rotation entirely
+   (§46); its code stays below, disconnected, for the record.
    INFERWAY: wired at 00:00 (Jacob: "Wire it in. We can add
    more as we figure it out.") and REMOVED at 01:14 the same
    night (Jacob: "Forget Qwen. It sucks.") — his live testing
@@ -210,28 +220,37 @@ function routeModel(turns, pick) {
    law: the Qwen build ran tame, short on profanity and toilet
    invention, and leaked its thought process into the panel.
    OUT of the serving rotation entirely (§43); its code stays
-   below, disconnected, for the record. The chain is again:
-   OpenRouter with a PINNED model
-   (meta-llama/llama-3.3-70b-instruct:free — the same 70B class
-   as the hosted baseline; one model, no auto-router lottery),
-   then Cloudflare Workers AI, which stays DISCONNECTED until
-   its daily neuron quota resets — 2026-12-07 00:00 UTC
-   (Sunday Dec 6, 18:00 CST) — and rejoins the chain only
-   from that instant: cfPoolLive() gates every CF call on
-   the clock, so a dry pool is never called at all and costs
-   no failed attempts and no latency. Kilo is OUT of the
+   below, disconnected, for the record. Kilo is OUT of the
    serving rotation per the sameness gate (it failed live: a
    truncated euphemism stood in for an answer; per-answer
    sameness cannot hold on an auto-router). Its code stays
-   below, disconnected, for the record. The persona prompt
-   is identical on every pool: plumbing only, per Jacob's
-   guardrail. */
+   below, disconnected, for the record. The chain is now:
+   Cloudflare Workers AI, which stays DISCONNECTED until
+   its daily neuron quota resets — 2026-12-07 00:00 UTC
+   (Sunday Dec 6, 18:00 CST) — and joins the chain only
+   from that instant: cfPoolLive() gates every CF call on
+   the clock, so a dry pool is never called at all and costs
+   no failed attempts and no latency. Behind Cloudflare, the
+   never-fail queue: an exhausted or gated chain returns
+   ai_failed and the shell holds the question. The persona
+   prompt is identical on every pool: plumbing only, per
+   Jacob's guardrail. */
 const OPENROUTER_URL = "https://api.openrouter.ai/api/v1/chat/completions";
 const OPENROUTER_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
 const CF_RESET_UTC_MS = Date.UTC(2026, 11, 7, 0, 0, 0);
 function cfPoolLive() { return Date.now() >= CF_RESET_UTC_MS; }
 
 async function openRouterGenerate(env, messages, params) {
+  /* DISCONNECTED (Jacob's ruling, 2026-12-06 01:54 CST, §46):
+     OpenRouter's free tier carries no Llama — the pinned
+     meta-llama/llama-3.3-70b-instruct:free slug returned 404
+     from the first wiring call on Dec 5 and the pool never
+     served one answer; a live catalog re-read on Dec 6 found
+     zero free Llama slugs among 464 models. Removed from the
+     serving rotation under his no-Llama-no-dice rule. Not in
+     the provider chain. Kept for the record only. The
+     OPENROUTER_API_KEY secret is untouched; this code simply
+     never runs. */
   const key = env.OPENROUTER_API_KEY;
   if (!key) throw new Error("openrouter_no_key");
   const resp = await fetch(OPENROUTER_URL, {
@@ -574,15 +593,17 @@ async function generateAnswer(env, body, turns, pick) {
       repetition_penalty: typeof body.repetition_penalty === "number" ? body.repetition_penalty : 1.12,
       max_tokens: Math.max(40, Math.min(700, body.max_tokens || 200))
     };
-    const or = function () { return openRouterGenerate(env, messages, params); };
     const cfRouted = function () { return cfGenerate(env, routedModel, params); };
     const cfOther = function () { return cfGenerate(env, otherModel, params); };
-    /* Route order: OpenRouter pinned 70B leads. Cloudflare
-       joins ONLY once its quota has reset (cfPoolLive) — before
-       that instant it is not called at all. Inferway is OUT
+    /* Route order: Cloudflare is the only pool. It joins ONLY
+       once its quota has reset (cfPoolLive) — before that
+       instant it is not called at all and the chain is empty,
+       so the question falls to the shell's never-fail queue.
+       OpenRouter is OUT (Jacob's ruling, 2026-12-06 01:54 CST,
+       §46 — its free tier carries no Llama), Inferway is OUT
        (Jacob's ruling, 2026-12-06 01:14 CST, §43) and Kilo is
        not in the chain (sameness gate, §32). */
-    const providers = cfPoolLive() ? [or, cfRouted, cfOther] : [or];
+    const providers = cfPoolLive() ? [cfRouted, cfOther] : [];
     let got = null;
     for (const p of providers) {
       if (Date.now() > deadline) break;
