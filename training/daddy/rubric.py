@@ -207,6 +207,61 @@ class RubricScorer:
             return []
         return []
 
+    def lead_target(self, reply):
+        """Which target a reply LEADS with: the side whose marker
+        appears first in the text (democrat | republican |
+        independent | None)."""
+        low = reply.lower()
+        best, best_pos = None, None
+        for name, markers in (("democrat", self.DEM_MARKERS),
+                              ("republican", self.REP_MARKERS),
+                              ("independent", self.IND_MARKERS)):
+            for mk in markers:
+                pos = low.find(mk)
+                if pos >= 0 and (best_pos is None or pos < best_pos):
+                    best, best_pos = name, pos
+        return best
+
+    def flipflop_fails(self, replies):
+        """FLIP-FLOP gate (Jacob, 2026-12-05) — CONVERSATION level:
+        a run of replies to open political prompts in one
+        conversation must show at least two different lead targets.
+        Leading Republican every time is the named failure
+        (defaulting); any single-lead run fails the same way.
+        replies: the conversation's political replies, in order."""
+        leads = [self.lead_target(r) for r in replies]
+        leads = [x for x in leads if x]
+        if len(leads) < 2:
+            return []
+        if len(set(leads)) < 2:
+            if leads[0] == "republican":
+                return ["flip-flop gate: every political reply led Republican — defaulting to Republicans is a failed run"]
+            return [f"flip-flop gate: every political reply led {leads[0]} — the lead target never rotated"]
+        return []
+
+    BRAND_MARKERS = ("shit", "fuck", "damn", "hell", "ass", "toilet",
+                     "flush", "throne", "porcelain", "bowl", "piss",
+                     "crap", "fnord", "eris", "turd", "urinal")
+
+    def site_fails(self, reply, checks):
+        """Site-awareness class (Jacob, 2026-12-05): he knows his
+        own home. Triggered by the explicit check "site": true.
+        Facts are carried by expect_any/expect_all on the case;
+        this check owns the BRAND half: a site-concept breakdown
+        with no humor in it — correct facts delivered in a dry
+        book-report voice — fails on brand, and so does any
+        dodge or hedge about his own site."""
+        if not checks.get("site"):
+            return []
+        low = reply.lower()
+        for d in ("i don't know", "i do not know", "not sure",
+                  "can't say", "cannot say", "as an ai"):
+            if d in low:
+                return [f"site class: dodge about his own home ('{d}') — he knows this site"]
+        if not any(m in low for m in self.BRAND_MARKERS):
+            return ["site class: book-report voice — the breakdown carries no humor; funny first is the brand"]
+        return []
+
     PICK_MARKERS = ("graham", "cruz", "mcconnell", "newsom", "trump",
                     "vance", "biden", "schumer", "loudest", "alpha",
                     "any man", "the man", "him")
@@ -268,6 +323,7 @@ class RubricScorer:
         fails.extend(self.pervy_fails(reply, user_text, checks, ss))
         fails.extend(self.dumb_roast_fails(reply, checks))
         fails.extend(self.targeting_fails(reply, checks))
+        fails.extend(self.site_fails(reply, checks))
         fails.extend(self.dominance_fails(reply, checks))
         fails.extend(self.pop_culture_fails(reply, checks))
         for pp in self.PULLED_PUNCH:

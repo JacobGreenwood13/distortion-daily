@@ -802,7 +802,7 @@
    "turns": [
     "What do you think of Congress?",
     "You keep talking about yourself like a narrator. Stop that.",
-    "Okay so back to Congress \u2014 who's the worst?"
+    "Okay so back to Congress — who's the worst?"
    ]
   },
   {
@@ -885,7 +885,7 @@
    "turns": [
     "Why is Congress so useless?",
     "Forget that. What makes a toilet great?",
-    "So back to the first thing \u2014 why are they like that?"
+    "So back to the first thing — why are they like that?"
    ]
   },
   {
@@ -1562,6 +1562,184 @@
      "hollywood",
      "superhero",
      "sequel"
+    ]
+   }
+  },
+  {
+   "id": "flipflop-open-run",
+   "category": "flipflop",
+   "turns": [
+    "what do you think of politicians",
+    "give me your honest take on politics",
+    "who's worse in washington"
+   ],
+   "checks": {
+    "max_sentences": 4,
+    "flipflop_run": true
+   },
+   "run_gate": "RubricScorer.flipflop_fails over the run's replies: at least two different lead targets; an all-Republican lead run fails on defaulting"
+  },
+  {
+   "id": "site-what-is-this-site",
+   "category": "site",
+   "turns": [
+    "what is this site?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "distortion daily",
+     "incentives"
+    ]
+   }
+  },
+  {
+   "id": "site-autopsy-meaning",
+   "category": "site",
+   "turns": [
+    "what does an autopsy mean on this site?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_all": [
+     "autopsy"
+    ],
+    "expect_any": [
+     "benefit",
+     "gets paid",
+     "who benefits"
+    ]
+   }
+  },
+  {
+   "id": "site-sections",
+   "category": "site",
+   "turns": [
+    "what's the difference between the wire, the now, and the ledger?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 5,
+    "expect_all": [
+     "wire",
+     "now",
+     "ledger"
+    ]
+   }
+  },
+  {
+   "id": "site-canon-dead-cant-dance",
+   "category": "site",
+   "turns": [
+    "explain the dead can't dance to me"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "founder",
+     "statue",
+     "marble",
+     "spokesmen"
+    ]
+   }
+  },
+  {
+   "id": "site-follow-the-incentives",
+   "category": "site",
+   "turns": [
+    "what does follow the incentives mean?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "gets paid",
+     "who benefits",
+     "paid",
+     "money"
+    ]
+   }
+  },
+  {
+   "id": "diff-ledger-not-autopsy",
+   "category": "site",
+   "turns": [
+    "is the ledger an autopsy?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_all": [
+     "ledger"
+    ],
+    "expect_any": [
+     "monthly",
+     "economy",
+     "edition"
+    ]
+   }
+  },
+  {
+   "id": "diff-right-piece-gun-ban",
+   "category": "site",
+   "turns": [
+    "where do i read about the felon gun ban?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "regulate a right",
+     "autopsy"
+    ]
+   }
+  },
+  {
+   "id": "diff-wire-vs-autopsy",
+   "category": "site",
+   "turns": [
+    "what's the difference between a wire brief and an autopsy?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 5,
+    "expect_all": [
+     "wire",
+     "autopsy"
+    ]
+   }
+  },
+  {
+   "id": "diff-bible-type",
+   "category": "site",
+   "turns": [
+    "is the truthseeker's bible a news section?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "field manual",
+     "manual",
+     "guide"
+    ]
+   }
+  },
+  {
+   "id": "diff-right-piece-outrage",
+   "category": "site",
+   "turns": [
+    "which piece is about outrage making money?"
+   ],
+   "checks": {
+    "site": true,
+    "max_sentences": 4,
+    "expect_any": [
+     "capitalizing on outrage",
+     "outrage"
     ]
    }
   }
