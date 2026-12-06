@@ -30,7 +30,13 @@
    loading are queued and answered by whichever brain lands. The
    WASM/CPU tiers were removed on Jacob's verdict (too slow). No
    terminal could-not-load state exists, and no scripted answer
-   exists anywhere in this file. */
+   exists anywhere in this file.
+   SCOPE (Jacob, 2026-12-05 23:13): the cascade above runs ONLY
+   on the unlinked private test page (window.DN_BRAIN_SWITCH).
+   On public pages the shell is hosted-only: the hosted Worker
+   brain, an honest status line when it is unreachable, and the
+   question queue — no switch, and no model file ever loads
+   into a visitor's browser. */
 (function(){
 "use strict";
 
@@ -552,6 +558,14 @@ if (typeof document === "undefined") return;
 /* Page safety: the whole widget init runs inside initWidget() under
    a try/catch — a widget failure leaves the host page untouched. */
 function initWidget(){
+/* Test-page flag (Jacob's scope change, 2026-12-05 23:13): the
+   brain switch and the in-browser tiers exist ONLY on the
+   unlinked private test page, which sets window.DN_BRAIN_SWITCH
+   before loading this shell. On every public page the flag is
+   absent: no switch renders, the cascade is hosted-only, and no
+   model file is ever loaded into a visitor's browser — a dead
+   hosted pool means an honest status line and the queue. */
+var DN_TEST_MODE = !!window.DN_BRAIN_SWITCH;
 /* ---------- UI ----------
    Presentation: founding-era paper. Typography (Jacob's correction):
    Colonial cursive throughout — "Great Vibes" for body text at
@@ -626,11 +640,12 @@ wrap.innerHTML =
     '<div id="dn-head"><b>Daddy Nietzsche</b><span>professional toilet connoisseur</span></div>' +
     '<div id="dn-log" aria-live="polite"></div>' +
     '<form id="dn-form"><input id="dn-input" type="text" placeholder="Ask Daddy Nietzsche anything..." autocomplete="off" maxlength="500"><button type="submit">Flush</button></form>' +
+    (DN_TEST_MODE ?
     '<div id="dn-brainrow"><span>Brain</span>' +
       '<button type="button" data-brain="auto">Auto</button>' +
       '<button type="button" data-brain="hosted">Hosted</button>' +
       '<button type="button" data-brain="device">On-device</button>' +
-    '</div>' +
+    '</div>' : '') +
     '<div id="dn-chips">' +
       '<button type="button" data-mode="campaign">Campaign pitch</button>' +
       '<button type="button" data-mode="philosophy">Philosophy</button>' +
@@ -780,7 +795,9 @@ function addMsg(who, text, cls){
 }
 
 addMsg('Daddy Nietzsche',
-  'Ask me anything. My brain lives in the cloud — fast on any device, nothing to download. And if the sky ever falls, I have lighter brains in reserve. Same mouth.',
+  DN_TEST_MODE
+    ? 'Ask me anything. My brain lives in the cloud — fast on any device, nothing to download. And if the sky ever falls, I have lighter brains in reserve. Same mouth.'
+    : 'Ask me anything. My brain lives in the cloud — fast on any device, nothing to download. Same mouth.',
   'bot');
 
 /* ---------- quill writing reveal ----------
@@ -936,6 +953,10 @@ try {
   var savedBrain = localStorage.getItem(DN_BRAIN_KEY);
   if (savedBrain === "hosted" || savedBrain === "device") brainMode = savedBrain;
 } catch (e) {}
+/* Public pages: hosted is the only visitor path (see the
+   DN_TEST_MODE note at the top of initWidget) — the saved
+   switch choice is honored on the test page only. */
+if (!DN_TEST_MODE) brainMode = "hosted";
 var modeEpoch = 0;
 var cascadeSeq = 0;
 var llmEngine = null, llmState = "idle";   /* idle|loading|ready|failed */
@@ -1306,7 +1327,9 @@ function ensureEngine(){
   }
   function onHostedDown(){
     llmState = "failed";
-    setStatus("My hosted brain is unreachable right now — your words stay queued and I keep reaching for it. The switch above can put me on the on-device brain instead.");
+    setStatus(DN_TEST_MODE
+      ? "My hosted brain is unreachable right now — your words stay queued and I keep reaching for it. The switch above can put me on the on-device brain instead."
+      : "My hosted brain is unreachable right now — your words stay queued and I keep reaching for it.");
     scheduleRevival();
   }
   function onDeviceNoContact(){
