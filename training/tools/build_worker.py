@@ -25,10 +25,15 @@ END = "/* === END GENERATED BRAIN === */"
 
 def load_brain():
     text = BRAIN.read_text(encoding="utf-8")
-    m = re.search(r"window\.DN_BRAIN = (\{.*\});?\s*$", text, re.S)
-    if not m:
+    i = text.find("window.DN_BRAIN = ")
+    if i < 0:
         sys.exit("daddy-brain.js: DN_BRAIN object not found")
-    return json.loads(m.group(1))
+    j = text.find("{", i)
+    # raw_decode is string-aware and position-independent: the brain
+    # file may carry further generated blocks after DN_BRAIN (the
+    # lottery roster lives there), so no end-of-file anchor.
+    obj, _ = json.JSONDecoder().raw_decode(text[j:])
+    return obj
 
 
 def _strip_const(src, name):

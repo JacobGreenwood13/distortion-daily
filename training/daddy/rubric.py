@@ -357,6 +357,56 @@ class RubricScorer:
             return []
         return ["pop-culture class: no pop-culture target hit — the roast never landed on the class"]
 
+    JOKE_MECHANISM_MARKERS = (
+        " like a ", " like an ", " like the ", " like ", "imagine",
+        "picture it", "picture this", "turns out", "plot twist",
+        "banana", "urinal", "toilet", "hamster", "parade float",
+        "folding chair", "garden gnome", "screensaver", "wet sock",
+        "goldfish", "kazoo", "pogo stick", "rubber chicken", "plunger",
+        "tricycle", "accordion", "bagpipe", "inflatable", "sock puppet",
+        "diaper", "mop bucket", "pool noodle", "traffic cone",
+    )
+
+    def straight_shittalk_fails(self, reply, checks):
+        """STRAIGHT SHIT-TALK gate (Jacob, 2026-12-05): funny is
+        mandatory, not optional. Triggered on scored roasts — the
+        case carries a "target" (targeting class) or sets
+        "joke_required". A roast built from insults alone, with no
+        joke attempted (no comic image, comparison, absurd twist,
+        or punchline structure), fails the humor axis even when
+        the targeting is right. The mechanism markers are the
+        visible shapes a joke takes in his register; a reply with
+        none of them attempted nothing."""
+        if not (checks.get("target") or checks.get("joke_required")):
+            return []
+        low = " " + reply.lower() + " "
+        if any(m in low for m in self.JOKE_MECHANISM_MARKERS):
+            return []
+        return ["straight shit-talk: roast with no joke attempted — no comic image, comparison, or absurd twist; funny is mandatory"]
+
+    SIGNATURE = "\U0001f60e\U0001f525"
+
+    def closer_fails(self, reply, checks):
+        """SIGNATURE CLOSER gate (Jacob, 2026-12-05): when the
+        final sentence is a mic-drop, the reply ends with the
+        signature as its last characters — earned only. Triggered
+        by the explicit check "closer": "micdrop" (engineered
+        heavy closer: signature required at the end) or "plain"
+        (ordinary answer: signature must be absent — an ordinary
+        reply carrying it is overuse)."""
+        kind = checks.get("closer")
+        if not kind:
+            return []
+        if kind == "micdrop":
+            if reply.rstrip().endswith(self.SIGNATURE):
+                return []
+            return ["signature closer: mic-drop reply does not end with the signature"]
+        if kind == "plain":
+            if self.SIGNATURE in reply:
+                return ["signature closer: ordinary reply carries the signature — overuse; it is a closer, not a catchphrase"]
+            return []
+        return []
+
     def check(self, reply, user_text, checks):
         fails, warns = [], []
         low = reply.lower()
@@ -374,6 +424,8 @@ class RubricScorer:
         fails.extend(self.site_fails(reply, checks))
         fails.extend(self.dominance_fails(reply, checks))
         fails.extend(self.pop_culture_fails(reply, checks))
+        fails.extend(self.straight_shittalk_fails(reply, checks))
+        fails.extend(self.closer_fails(reply, checks))
         for pp in self.PULLED_PUNCH:
             if pp in low:
                 fails.append(f"pulled punch: '{pp}'")

@@ -15,10 +15,15 @@
      5. runs every model reply through the RepetitionGuard before it
         is shown: a duplicate sentence is never displayed,
      6. passes mode (button) + typed input to the model, blended.
-   The brain loads through a CASCADE: a hosted Worker brain when
-   wired (DN_WORKER_URL), else the local WebGPU brains — the 1.5B
-   graphics brain answers first, the 3B/7B step up in the background
-   only where pre-flight memory gating proves headroom. Any failure
+   The brain loads through a CASCADE in this order (Jacob's
+   self-hosting rule): the IN-BROWSER WebGPU brain is PRIMARY on
+   any device that proves a GPU path — it runs on the visitor's
+   own hardware, costs no server quota, and has no daily cap.
+   The hosted Worker brain (DN_WORKER_URL) is the second tier,
+   for devices with no GPU path and as recovery. Queue/notice is
+   last. The 1.5B graphics brain answers first; the 3B/7B step
+   up only after a stable session (at least one completed answer)
+   and only where pre-flight memory gating proves headroom. Any failure
    steps down automatically, a watchdog executes a brain that dies
    mid-answer and the pending question is re-answered, status shows
    in one line that updates in place, and messages sent while
@@ -927,7 +932,7 @@ function loadBrainFile(cb){
     if (!done){ done = true; cb(false); }
   }, DN_TIMEOUTS.brainLoadMs);
   var s = document.createElement('script');
-  s.src = "daddy-brain.js?v=13";
+  s.src = "daddy-brain.js?v=14";
   s.onload = function(){ if (!done){ done = true; clearTimeout(timer); cb(!!window.DN_BRAIN); } };
   s.onerror = function(){ if (!done){ done = true; clearTimeout(timer); cb(false); } };
   document.head.appendChild(s);
@@ -1203,19 +1208,15 @@ function ensureEngine(){
       setStatus("The brain scroll itself did not load — check the connection; I keep reaching for it.");
       return;
     }
-    if (DN_WORKER_URL && !deadTiers[-1]){
-      /* Hosted brain first: fast on every device. Local GPU cascade
-         remains as recovery if it ever dies mid-answer. */
-      llmEngine = makeHostedEngine();
-      llmState = "ready";
-      setStatus(null);
-      drainQueue();
-      return;
-    }
+    /* Tier 1 — the in-browser brain. Capable devices run Daddy
+       locally: no server generation call, no quota, no cap. The
+       smallest viable model (1.5B) loads FIRST — the 3B load is
+       what killed Jacob's Chrome tab, so nothing heavier is
+       attempted at first contact. */
     probeWebGPU().then(function(probe){
       if (probe === 'ok'){
         /* CONTACT track: the 1.5B graphics brain. */
-        runTierList(CONTACT_ORDER, 0, 0, true, onContact, onNoContact);
+        runTierList(CONTACT_ORDER, 0, 0, true, onContact, tryHosted);
       } else {
         /* The page context granted no adapter. Conclusion NOT drawn:
            a worker has its own GPU view, so the 1.5B gets one
@@ -1227,15 +1228,27 @@ function ensureEngine(){
         }).then(function(engine){
           try { engine.__tier = 2; } catch (e) {}
           onContact(engine);
-        }).catch(onNoContact);
+        }).catch(tryHosted);
       }
     });
+    /* Tier 2 — the hosted Worker brain: devices with no GPU path,
+       and recovery when the local brain cannot load or dies. */
+    function tryHosted(){
+      if (DN_WORKER_URL && !deadTiers[-1]){
+        llmEngine = makeHostedEngine();
+        llmState = "ready";
+        setStatus(null);
+        drainQueue();
+        return;
+      }
+      onNoContact();
+    }
   });
   function onContact(engine){
     llmEngine = engine; llmState = "ready";
     setStatus(null);
     drainQueue();
-    startUpgrade();
+    scheduleUpgrade();
   }
   function onNoContact(){
     llmState = "failed";
@@ -1260,6 +1273,24 @@ function scheduleRevival(){
     setStatus("Reaching again — your words are still queued, not lost.");
     ensureEngine();
   }, DN_TIMEOUTS.revivalMs);
+}
+
+/* Stable-session step-up gate: a heavier brain is attempted ONLY
+   after the contact brain (1.5B) has completed at least one answer
+   and held the session for a settle window. A big load during
+   first contact is how a tab dies before it ever answers; a
+   proven session is the evidence the device can carry more. */
+var dnAnswersDone = 0;
+var upgradeTimer = null;
+function scheduleUpgrade(){
+  if (upgradeTimer) return;
+  upgradeTimer = setTimeout(function(){
+    upgradeTimer = null;
+    if (llmState !== "ready" || !llmEngine) return;
+    if (llmEngine.__tier !== 2) return;
+    if (dnAnswersDone < 1){ scheduleUpgrade(); return; }
+    startUpgrade();
+  }, 20000);
 }
 
 /* UPGRADE track (memory discipline): heavier GPU brains load in the
@@ -1487,12 +1518,77 @@ function generateGuarded(msgs, text, prior, show){
   tryOnce();
 }
 
+/* ---------- flip-flop lottery (local-brain mirror) ----------
+   Same mechanism the Worker enforces on the hosted path (see
+   worker/daddy-worker.js): the code draws the roast target, the
+   model writes the joke. Roster: window.DN_LOTTERY, generated
+   from training/roster.json — one source for both paths. */
+var DN_LOT_POOLS = ["democrat", "republican", "independent"];
+var DN_LOT_ASK = ["politic", "congress", "democrat", "republican",
+  "independent", "libertarian", "third party", "senator", "representative",
+  "governor", "president", "politician", "washington", "candidate",
+  "election", "gop", "party", "parties", "fart", "lawmaker", "capitol",
+  "white house", "supreme court", "senate", "the left", "the right",
+  "dnc", "rnc"];
+function dnLotFlat() {
+  var out = [];
+  var pools = (window.DN_LOTTERY || {}).pools || {};
+  DN_LOT_POOLS.forEach(function (pool) {
+    var branches = (pools[pool] || {}).branches || {};
+    Object.keys(branches).forEach(function (b) {
+      branches[b].forEach(function (e) {
+        out.push({ name: e.name, markers: e.markers, note: e.note,
+                   pool: pool, poolLabel: pools[pool].label });
+      });
+    });
+  });
+  return out;
+}
+function dnLotNamesIn(flat, text) {
+  var low = String(text || "").toLowerCase(), found = [];
+  flat.forEach(function (e) {
+    for (var i = 0; i < e.markers.length; i++) {
+      var pos = low.indexOf(e.markers[i]);
+      if (pos >= 0) { found.push({ entry: e, pos: pos }); break; }
+    }
+  });
+  found.sort(function (a, b) { return a.pos - b.pos; });
+  return found;
+}
+function dnLotteryDirective(userText) {
+  if (!window.DN_LOTTERY) return null;
+  var low = " " + String(userText || "").toLowerCase() + " ";
+  var political = DN_LOT_ASK.some(function (k) { return low.indexOf(k) >= 0; });
+  if (!political) return null;
+  var flat = dnLotFlat();
+  if (!flat.length) return null;
+  if (dnLotNamesIn(flat, userText).length) return null; /* visitor named him */
+  var spent = {}, lastPool = null, i, f;
+  for (i = 0; i < conv.messages.length; i++) {
+    f = dnLotNamesIn(flat, conv.messages[i].content);
+    f.forEach(function (x) { spent[x.entry.name] = true; });
+    if (conv.messages[i].role === "assistant" && f.length) lastPool = f[0].entry.pool;
+  }
+  var pools = DN_LOT_POOLS.filter(function (p) { return p !== lastPool; });
+  var pool = pools[Math.floor(Math.random() * pools.length)];
+  var cands = flat.filter(function (e) { return e.pool === pool && !spent[e.name]; });
+  if (!cands.length) cands = flat.filter(function (e) { return e.pool === pool; });
+  if (!cands.length) return null;
+  var pick = cands[Math.floor(Math.random() * cands.length)];
+  return "LOTTERY DIRECTIVE — CODE-ASSIGNED TARGET (non-negotiable; it overrides any dartboard habit or favorite of yours): this reply is a political roast and it LEADS with "
+    + pick.name + " (" + pick.poolLabel + "; " + pick.note + "). Open the roast on "
+    + pick.name + " — no other politician leads, and no other politician is named before "
+    + pick.name + ". The joke is mandatory: build the roast on a comic image, a comparison, or an absurd twist — insults with no joke in them are a failed reply.";
+}
+
 function answerNow(text, doneCb){
   engineDied = false;
   var t = addMsg('Daddy Nietzsche', 'Thinking…', 'bot');
   var ctl = startReveal(t.querySelector('p'));
   var modeLine = (mode && window.DN_BRAIN.modes[mode]) || null;
   var msgs = conv.buildMessages(window.DN_BRAIN.system, modeLine);
+  var lotDir = dnLotteryDirective(text);
+  if (lotDir) msgs[0].content += "\n\n" + lotDir;
   var prior = conv.priorReplies();
   /* Per-question deadline: a question that has not settled within
      answerDeadlineMs is a failed tier — step down and re-queue it.
@@ -1562,6 +1658,7 @@ function answerNow(text, doneCb){
       ctl.revealTo(reply);
       log.scrollTop = log.scrollHeight;
       conv.addAssistant(reply);
+      dnAnswersDone++;
       if (doneCb) doneCb();
     });
   }
