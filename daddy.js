@@ -637,7 +637,7 @@ wrap.innerHTML =
   '<button id="dn-orb" aria-label="Talk to Daddy Nietzsche" title="Daddy Nietzsche"><img src="/daddy-nietzsche.jpg" alt="Daddy Nietzsche"></button>' +
   '<div id="dn-tag">Daddy Nietzsche</div>' +
   '<div id="dn-panel" role="dialog" aria-label="Chat with Daddy Nietzsche">' +
-    '<div id="dn-head"><b>Daddy Nietzsche</b><span>professional toilet connoisseur</span></div>' +
+    '<div id="dn-head"><b>Daddy Nietzsche</b><span>professional toilet connoisseur — in his experimental phase</span></div>' +
     '<div id="dn-log" aria-live="polite"></div>' +
     '<form id="dn-form"><input id="dn-input" type="text" placeholder="Ask Daddy Nietzsche anything..." autocomplete="off" maxlength="500"><button type="submit">Flush</button></form>' +
     (DN_TEST_MODE ?
