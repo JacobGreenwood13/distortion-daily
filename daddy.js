@@ -796,8 +796,8 @@ function addMsg(who, text, cls){
 
 addMsg('Daddy Nietzsche',
   DN_TEST_MODE
-    ? 'Ask me anything. My brain lives in the cloud — fast on any device, nothing to download. And if the sky ever falls, I have lighter brains in reserve. Same mouth.'
-    : 'Ask me anything. My brain lives in the cloud — fast on any device, nothing to download. Same mouth.',
+    ? 'Ask me anything. My brain lives on a laptop in Texas — this page talks to it, nothing to download. And if that line ever falls, I have lighter brains in reserve. Same mouth.'
+    : 'Ask me anything. My brain lives on a laptop in Texas — this page talks to it, nothing to download. Same mouth.',
   'bot');
 
 /* ---------- quill writing reveal ----------
