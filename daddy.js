@@ -349,7 +349,7 @@ SentenceGate.prototype.finish = function(){
 };
 
 /* ---------- conversation (history window + rolling summary) ---------- */
-var WINDOW = 24;
+var WINDOW = 30;
 function Conversation(memory){
   this.messages = [];
   this.summary = "";
