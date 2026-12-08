@@ -795,9 +795,7 @@ function addMsg(who, text, cls){
 }
 
 addMsg('Daddy Nietzsche',
-  DN_TEST_MODE
-    ? 'Ask me anything. My brain lives on a laptop in Texas — this page talks to it, nothing to download. And if that line ever falls, I have lighter brains in reserve. Same mouth.'
-    : 'Ask me anything. My brain lives on a laptop in Texas — this page talks to it, nothing to download. Same mouth.',
+  'Welcome to the porcelain throne. Ask me anything, no matter how stupid the question.',
   'bot');
 
 /* ---------- quill writing reveal ----------
@@ -1339,9 +1337,7 @@ function ensureEngine(){
   }
   function onHostedDown(){
     llmState = "failed";
-    setStatus(DN_TEST_MODE
-      ? "My hosted brain is unreachable right now — your words stay queued and I keep reaching for it. The switch above can put me on the on-device brain instead."
-      : "My hosted brain is unreachable right now — your words stay queued and I keep reaching for it.");
+    setStatus("My brain was flushed down the drain.");
     scheduleRevival();
   }
   function onDeviceNoContact(){
@@ -1354,7 +1350,7 @@ function ensureEngine(){
   }
   function onNoContact(){
     llmState = "failed";
-    setStatus("Still reaching for a brain I can run on this page — nothing has loaded yet, and your words stay queued, not lost.");
+    setStatus("My brain was flushed down the drain.");
     scheduleRevival();
   }
 }
