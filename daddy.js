@@ -518,7 +518,7 @@ var DN_TIMEOUTS = {
   hostedMs: 180000,        /* one hosted request (or stream idle gap) */
   brainLoadMs: 15000,     /* the brain prompt file itself */
   tierStallMs: 45000,     /* a local tier load with no progress */
-  answerDeadlineMs: 240000, /* one question, send to settled answer */
+  answerDeadlineMs: 600000, /* one question, send to settled answer */
   revivalMs: 30000        /* dead tiers get one revival attempt
                              after this cooldown while questions
                              remain queued — a transient fault (a
