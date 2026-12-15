@@ -515,10 +515,10 @@ function tokenCapFor(tierIdx, isLong){
    Every value resolves into a retry, a tier step-down, or the
    single status line — never a spinner without end. */
 var DN_TIMEOUTS = {
-  hostedMs: 15000,        /* one hosted request (or stream idle gap) */
+  hostedMs: 180000,        /* one hosted request (or stream idle gap) */
   brainLoadMs: 15000,     /* the brain prompt file itself */
   tierStallMs: 45000,     /* a local tier load with no progress */
-  answerDeadlineMs: 45000, /* one question, send to settled answer */
+  answerDeadlineMs: 240000, /* one question, send to settled answer */
   revivalMs: 30000        /* dead tiers get one revival attempt
                              after this cooldown while questions
                              remain queued — a transient fault (a
