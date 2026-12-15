@@ -1114,7 +1114,7 @@ function loadTierEngine(tier, progressCb){
    brain dies or stalls, the watchdog kills it and the local GPU
    cascade takes over (deadTiers[-1] keeps the shell from retrying
    it this session). Empty URL = hosted tier disabled. */
-var DN_WORKER_URL = "https://inf-complete-known-pursue.trycloudflare.com";
+var DN_WORKER_URL = "https://introducing-critical-slots-unix.trycloudflare.com";
 /* ---------- FAILURE CASES — specified behavior, every one ----------
    The code infers nothing. Each case below names its detection,
    its retry, its step-down, and its visitor-visible outcome. A
